@@ -33,8 +33,19 @@ export class AdMobService {
         if (Capacitor.isNativePlatform()) {
             try {
                 console.log('[AdMob] Initializing Google AdMob SDK on platform:', Capacitor.getPlatform());
+                if (Capacitor.getPlatform() === 'ios') {
+                    try {
+                        const trackingStatus = await AdMob.trackingAuthorizationStatus();
+                        if (trackingStatus.status === 'notDetermined') {
+                            await AdMob.requestTrackingAuthorization();
+                        }
+                    } catch (attErr) {
+                        console.warn('[AdMob] ATT authorization request notice:', attErr);
+                    }
+                }
+
                 await AdMob.initialize({
-                    initializeForTesting: true,
+                    initializeForTesting: import.meta.env.DEV || import.meta.env.VITE_ADMOB_TESTING === 'true',
                 });
                 this.initialized = true;
                 console.log('[AdMob] Google AdMob SDK initialized successfully');

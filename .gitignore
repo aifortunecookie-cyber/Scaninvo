@@ -32,4 +32,5 @@ __MACOSX
 *.njsproj
 *.sln
 *.sw?
+*.zip
 
