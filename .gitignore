@@ -33,4 +33,6 @@ __MACOSX
 *.sln
 *.sw?
 *.zip
+ios/build_archive
+exportOptions.plist
 

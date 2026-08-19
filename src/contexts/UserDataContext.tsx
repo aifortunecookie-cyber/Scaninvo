@@ -327,6 +327,14 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
     };
 
+    const getTodayDateString = (): string => {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+
     const checkScanQuota = (forInvitedFolder: boolean = false) => {
         if (!userData) return { allowed: false, message: 'Veri yükleniyor...' };
 
@@ -338,13 +346,20 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
         const tier = userData.membership?.tier || 'free';
         const now = new Date();
-        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).toISOString();
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+        const startOfDayTimestamp = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startOfMonthTimestamp = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
 
-        const dailyCount = receipts.filter(r => (r.createdAt || '') >= startOfDay).length;
-        const monthlyCount = receipts.filter(r => (r.createdAt || '') >= startOfMonth).length;
+        const dailyCount = receipts.filter(r => {
+            const time = new Date(r.createdAt || r.date || 0).getTime();
+            return time >= startOfDayTimestamp;
+        }).length;
 
-        const todayStr = startOfDay.substring(0, 10);
+        const monthlyCount = receipts.filter(r => {
+            const time = new Date(r.createdAt || r.date || 0).getTime();
+            return time >= startOfMonthTimestamp;
+        }).length;
+
+        const todayStr = getTodayDateString();
         const adReward = userData.adRewardQuota?.date === todayStr
             ? userData.adRewardQuota
             : { date: todayStr, adsWatchedToday: 0, extraScansEarned: 0 };
@@ -378,7 +393,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
 
     const watchAdForExtraScan = async (): Promise<{ success: boolean; message: string }> => {
-        const todayStr = new Date().toISOString().substring(0, 10);
+        const todayStr = getTodayDateString();
         const currentAdReward = userData?.adRewardQuota?.date === todayStr
             ? userData.adRewardQuota
             : { date: todayStr, adsWatchedToday: 0, extraScansEarned: 0 };
@@ -406,11 +421,12 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 extraScansEarned: (currentAdReward.extraScansEarned || 0) + 1
             };
 
+            // Immediate local state update for zero-latency quota sync
+            setUserDoc(prev => prev ? { ...prev, adRewardQuota: updatedAdReward } : null);
+
             if (currentUser?.email) {
                 const userRef = doc(db, 'users', currentUser.email);
                 await updateDoc(userRef, { adRewardQuota: updatedAdReward });
-            } else {
-                setUserDoc(prev => prev ? { ...prev, adRewardQuota: updatedAdReward } : null);
             }
 
             await logSystemEvent('ad_reward_scan_earned', {

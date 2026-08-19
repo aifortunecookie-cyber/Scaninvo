@@ -613,7 +613,13 @@ export const CameraView: React.FC = () => {
                                     setIsWatchingAd(false);
                                     if (result.success) {
                                         setShowAdRewardModal(false);
-                                        alert(result.message);
+                                        setTimeout(() => {
+                                            if (isDesktopWeb) {
+                                                openWebCamera();
+                                            } else {
+                                                cameraInputRef.current?.click();
+                                            }
+                                        }, 400);
                                     } else {
                                         alert(result.message);
                                     }

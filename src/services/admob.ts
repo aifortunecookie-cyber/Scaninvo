@@ -1,15 +1,15 @@
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { Capacitor } from '@capacitor/core';
 
-// Standard Google AdMob Test Ad Unit IDs
-const TEST_ADS = {
+// Google AdMob Unit IDs
+const AD_UNITS = {
     android: {
-        interstitial: 'ca-app-pub-3940256099942544/1033173712',
-        rewarded: 'ca-app-pub-3940256099942544/5224354917',
+        interstitial: import.meta.env.VITE_ADMOB_ANDROID_INTERSTITIAL_ID || 'ca-app-pub-1148080339435668/7884749479',
+        rewarded: import.meta.env.VITE_ADMOB_ANDROID_REWARDED_ID || 'ca-app-pub-1148080339435668/1918106921',
     },
     ios: {
-        interstitial: 'ca-app-pub-3940256099942544/4411468910',
-        rewarded: 'ca-app-pub-3940256099942544/1712485313',
+        interstitial: import.meta.env.VITE_ADMOB_IOS_INTERSTITIAL_ID || 'ca-app-pub-1148080339435668/7884749479',
+        rewarded: import.meta.env.VITE_ADMOB_IOS_REWARDED_ID || 'ca-app-pub-1148080339435668/1918106921',
     }
 };
 
@@ -45,7 +45,7 @@ export class AdMobService {
                 }
 
                 await AdMob.initialize({
-                    initializeForTesting: import.meta.env.DEV || import.meta.env.VITE_ADMOB_TESTING === 'true',
+                    initializeForTesting: import.meta.env.VITE_ADMOB_TESTING === 'true',
                 });
                 this.initialized = true;
                 console.log('[AdMob] Google AdMob SDK initialized successfully');
@@ -60,19 +60,7 @@ export class AdMobService {
 
     private getAdUnitId(type: 'interstitial' | 'rewarded'): string {
         const platform = Capacitor.getPlatform() === 'ios' ? 'ios' : 'android';
-        if (platform === 'ios') {
-            if (type === 'interstitial') {
-                return import.meta.env.VITE_ADMOB_IOS_INTERSTITIAL_ID || TEST_ADS.ios.interstitial;
-            } else {
-                return import.meta.env.VITE_ADMOB_IOS_REWARDED_ID || TEST_ADS.ios.rewarded;
-            }
-        } else {
-            if (type === 'interstitial') {
-                return import.meta.env.VITE_ADMOB_ANDROID_INTERSTITIAL_ID || TEST_ADS.android.interstitial;
-            } else {
-                return import.meta.env.VITE_ADMOB_ANDROID_REWARDED_ID || TEST_ADS.android.rewarded;
-            }
-        }
+        return AD_UNITS[platform][type];
     }
 
     /**

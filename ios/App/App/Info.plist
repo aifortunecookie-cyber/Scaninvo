@@ -68,7 +68,7 @@
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Size daha uygun ve kişiselleştirilmiş reklamlar sunabilmek ve uygulama deneyiminizi iyileştirmek için izniniz gereklidir.</string>
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-1148080339435668~2036797479</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>
