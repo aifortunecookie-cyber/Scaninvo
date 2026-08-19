@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scaninvo — Data Deletion Request / Veri Silme Talebi</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <link rel="apple-touch-icon" href="/assets/logo.png">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --background-gradient: radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.22), transparent 45%), radial-gradient(circle at 80% -10%, rgba(99, 102, 241, 0.28), transparent 52%), #020617;
+      --primary-color: #38bdf8;
+      --primary-strong: #0ea5e9;
+      --accent-color: #6366f1;
+      --surface-glass: rgba(15, 23, 42, 0.78);
+      --surface-elevated: rgba(15, 23, 42, 0.92);
+      --surface-border: rgba(148, 163, 184, 0.26);
+      --chip-background: rgba(148, 163, 184, 0.12);
+      --text-color: #e2e8f0;
+      --text-muted: #94a3b8;
+      --shadow-soft: 0 24px 48px rgba(2, 6, 23, 0.45);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-sm: 12px;
+      --transition: 0.3s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background-gradient);
+      color: var(--text-color);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.7;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(2rem, 5vw, 3.2rem);
+    }
+
+    header,
+    main,
+    footer {
+      width: min(960px, 100%);
+      margin-inline: auto;
+    }
+
+    header {
+      background: var(--surface-elevated);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--surface-border);
+      box-shadow: var(--shadow-soft);
+      padding: clamp(1.75rem, 4vw, 2.6rem);
+      backdrop-filter: blur(18px);
+    }
+
+    .container {
+      width: 100%;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: var(--chip-background);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    h1 {
+      margin: 1rem 0 0.25rem;
+      font-size: clamp(1.95rem, 4vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .lang {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-left: 0.75rem;
+      font-weight: 500;
+    }
+
+    .subtitle {
+      margin: 0.35rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    nav {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--text-color);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: transform var(--transition), background var(--transition), border var(--transition);
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: rgba(56, 189, 248, 0.46);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    main {
+      margin-top: clamp(2rem, 4vw, 2.8rem);
+      display: grid;
+      gap: 1.6rem;
+    }
+
+    section {
+      background: var(--surface-glass);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--surface-border);
+      padding: clamp(1.75rem, 3vw, 2.35rem);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: clamp(1.45rem, 3.4vw, 1.8rem);
+      font-weight: 600;
+    }
+
+    h3 {
+      margin-top: 1.75rem;
+      font-size: clamp(1.05rem, 3vw, 1.2rem);
+      letter-spacing: 0.01em;
+    }
+
+    p {
+      margin: 1rem 0;
+      color: var(--text-color);
+    }
+
+    ul {
+      margin: 1rem 0;
+      padding-left: 1.25rem;
+      color: var(--text-muted);
+    }
+
+    li {
+      margin-bottom: 0.6rem;
+    }
+
+    strong {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    a {
+      color: var(--primary-color);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    section a:hover,
+    section a:focus-visible {
+      color: var(--primary-strong);
+      text-decoration: underline;
+      outline: none;
+    }
+
+    .email-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: var(--text-color);
+      font-size: 0.85rem;
+    }
+
+    footer {
+      margin-top: clamp(2rem, 5vw, 3rem);
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--surface-border);
+      padding: clamp(1.5rem, 4vw, 2.25rem);
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      backdrop-filter: blur(16px);
+    }
+
+    footer .brand {
+      color: var(--primary-color);
+    }
+
+    ::selection {
+      background: rgba(56, 189, 248, 0.3);
+      color: var(--text-color);
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: clamp(1.25rem, 6vw, 2rem);
+      }
+
+      header,
+      main,
+      footer {
+        width: 100%;
+      }
+
+      section {
+        padding: clamp(1.5rem, 4vw, 2rem);
+      }
+
+      nav {
+        gap: 0.6rem;
+      }
+
+      nav a {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 1rem;
+      }
+
+      header {
+        padding: 1.5rem;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      section {
+        padding: 1.4rem;
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <span class="badge">Scaninvo</span>
+      <h1>Data Deletion Request <span class="lang">/ Veri Silme Talebi / Datenlöschung</span></h1>
+      <p class="subtitle">Manual removal of personal data upon verified request.</p>
+      <nav>
+        <a href="#en">English</a>
+        <a href="#tr">Türkçe</a>
+        <a href="#de">Deutsch</a>
+        <a href="/scaninvo-privacy-policy.html">Privacy Policy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- English Version -->
+    <section id="en" aria-labelledby="en-title">
+      <h2 id="en-title">Data Deletion (English)</h2>
+      <p>
+        Scaninvo respects your right to have personal information removed from our systems. Because deletion is
+        performed
+        manually by the Scaninvo team, you can submit a request at any time using the contact details below.
+      </p>
+
+      <h3>Request Process</h3>
+      <p>Send an email to one of our support addresses and include the following information:</p>
+      <ul>
+        <li><strong>Subject line:</strong> “Scaninvo Data Deletion Request”.</li>
+        <li><strong>Account identifiers:</strong> the email address you use to sign in and, if available, your UID
+          (shown in the Scaninvo profile screen).</li>
+        <li><strong>Confirmation:</strong> a statement confirming that you wish all stored data to be permanently
+          deleted.</li>
+        <li><strong>Optional details:</strong> specific receipts or documents you want removed, if different from full
+          deletion.</li>
+      </ul>
+
+      <h3>What Happens Next</h3>
+      <ul>
+        <li>We verify that the request originates from the email address associated with the account.</li>
+        <li>All personal records, stored receipts, and analytics identifiers are removed from Firebase Firestore and our
+          backups scheduled for deletion.</li>
+        <li>We reply to confirm completion within <strong>30 days</strong> (usually much sooner).</li>
+      </ul>
+
+      <p>
+        <span class="email-chip">
+          <a href="mailto:support@scaninvo.com">support@scaninvo.com</a>
+        </span>
+        <span class="email-chip">
+          <a href="mailto:destek@scaninvo.com">destek@scaninvo.com</a>
+        </span>
+      </p>
+    </section>
+
+    <!-- Turkish Version -->
+    <section id="tr" aria-labelledby="tr-title">
+      <h2 id="tr-title">Veri Silme Talebi (Türkçe)</h2>
+      <p>
+        Scaninvo, kişisel verilerinizin sistemlerimizden silinmesi hakkınıza saygı duyar. Silme işlemleri Scaninvo ekibi
+        tarafından
+        manuel olarak gerçekleştirilir; aşağıdaki iletişim kanallarından bize ulaşarak dilediğiniz zaman talepte
+        bulunabilirsiniz.
+      </p>
+
+      <h3>Talep Süreci</h3>
+      <p>Aşağıdaki bilgileri içeren bir e-postayı destek adreslerimizden birine gönderin:</p>
+      <ul>
+        <li><strong>Konu satırı:</strong> “Scaninvo Veri Silme Talebi”.</li>
+        <li><strong>Hesap bilgileri:</strong> Uygulamaya giriş yaptığınız e-posta adresi ve varsa profil ekranında
+          görünen UID.</li>
+        <li><strong>Onay:</strong> Tüm verilerinizin kalıcı olarak silinmesini istediğinizi belirten kısa bir ifade.
+        </li>
+        <li><strong>Opsiyonel:</strong> Tam silme yerine belirli fiş veya belgelerin kaldırılmasını istiyorsanız
+          ayrıntıları paylaşabilirsiniz.</li>
+      </ul>
+
+      <h3>Sonraki Adımlar</h3>
+      <ul>
+        <li>Talebin, ilgili hesapla ilişkili e-posta adresinden geldiği doğrulanır.</li>
+        <li>Tüm kişisel kayıtlar, saklanan fişler ve analitik tanımlayıcılar Firebase Firestore’dan ve planlı
+          yedeklerden silinir.</li>
+        <li>İşlem tamamlandığında en geç <strong>30 gün</strong> içinde (genellikle daha kısa sürede) e-posta ile
+          bilgilendirme yapılır.</li>
+      </ul>
+
+      <p>
+        <span class="email-chip">
+          <a href="mailto:support@scaninvo.com">support@scaninvo.com</a>
+        </span>
+        <span class="email-chip">
+          <a href="mailto:destek@scaninvo.com">destek@scaninvo.com</a>
+        </span>
+      </p>
+    </section>
+
+    <!-- German Version -->
+    <section id="de" aria-labelledby="de-title">
+      <h2 id="de-title">Datenlöschung (Deutsch)</h2>
+      <p>
+        Scaninvo respektiert Ihr Recht auf Löschung personenbezogener Daten. Da der Vorgang manuell durch das
+        Scaninvo-Team
+        durchgeführt wird, können Sie jederzeit über die unten angegebenen Kontaktadressen eine Anfrage stellen.
+      </p>
+
+      <h3>Ablauf der Anfrage</h3>
+      <p>Senden Sie eine E-Mail an eine unserer Support-Adressen und fügen Sie folgende Informationen hinzu:</p>
+      <ul>
+        <li><strong>Betreff:</strong> „Scaninvo Datenlöschungsanfrage“.</li>
+        <li><strong>Kontodaten:</strong> Die E-Mail-Adresse, mit der Sie sich anmelden, und – falls vorhanden – Ihre UID
+          (sichtbar im Scaninvo-Profil).</li>
+        <li><strong>Bestätigung:</strong> Eine kurze Erklärung, dass alle gespeicherten Daten dauerhaft gelöscht werden
+          sollen.</li>
+        <li><strong>Optional:</strong> Angaben zu bestimmten Belegen oder Dokumenten, die entfernt werden sollen, falls
+          nicht das gesamte Konto gelöscht werden soll.</li>
+      </ul>
+
+      <h3>Wie es weitergeht</h3>
+      <ul>
+        <li>Wir prüfen, ob die Anfrage von der zugehörigen Konto-E-Mail-Adresse stammt.</li>
+        <li>Alle personenbezogenen Datensätze, gespeicherten Belege und Analysekennungen werden aus Firebase Firestore
+          entfernt und in geplanten Backups zur Löschung markiert.</li>
+        <li>Wir bestätigen die Durchführung innerhalb von <strong>30 Tagen</strong> (in der Regel deutlich früher).</li>
+      </ul>
+
+      <p>
+        <span class="email-chip">
+          <a href="mailto:support@scaninvo.com">support@scaninvo.com</a>
+        </span>
+        <span class="email-chip">
+          <a href="mailto:destek@scaninvo.com">destek@scaninvo.com</a>
+        </span>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Data deletion is carried out manually to prevent abuse. Requests are logged for auditing and then removed once
+        fulfilled.</p>
+      <p>© <span class="brand">Scaninvo</span> 2025</p>
+    </div>
+  </footer>
+</body>
+
+</html>

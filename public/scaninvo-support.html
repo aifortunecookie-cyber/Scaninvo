@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scaninvo - Support & Help Center</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.08), transparent 35%),
+        radial-gradient(circle at 80% 0%, rgba(16, 185, 129, 0.08), transparent 25%),
+        #0f172a;
+      color: #e2e8f0;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    header {
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .lang-switcher {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+
+    .lang-btn.active {
+      background: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .lang-section {
+      display: none;
+    }
+
+    .lang-section.active {
+      display: block;
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: 2.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin-top: 1.5rem;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+      color: #38bdf8;
+    }
+
+    p {
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+
+    ul {
+      color: #cbd5e1;
+      line-height: 1.7;
+      padding-left: 1.25rem;
+    }
+
+    li {
+      margin-bottom: 0.75rem;
+    }
+
+    a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .card {
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 10px 40px rgba(15, 23, 42, 0.35);
+      margin-bottom: 1.5rem;
+    }
+
+    .contact-badge {
+      display: inline-block;
+      background: #2563eb;
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>Scaninvo Help Center</h1>
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLang('tr')">Türkçe</button>
+        <button class="lang-btn" onclick="setLang('en')">English</button>
+        <button class="lang-btn" onclick="setLang('de')">Deutsch</button>
+      </div>
+    </header>
+
+    <!-- Turkish Section -->
+    <div id="tr" class="lang-section active">
+      <div class="card">
+        <h2>Destek ve Yardım</h2>
+        <p>Scaninvo ile ilgili her türlü sorunuz, teknik destek talebiniz veya geri bildiriminiz için buradayız. Ekibimize aşağıdaki kanallardan ulaşabilirsiniz.</p>
+        
+        <div style="text-align: center; margin: 2rem 0;">
+          <a href="mailto:support@scaninvo.com" class="contact-badge">✉️ support@scaninvo.com</a>
+        </div>
+
+        <h2>Sıkça Sorulan Sorular</h2>
+        <ul>
+          <li><strong>Fişlerim Neden Okunamıyor?</strong> Kamerayı fişe dik tuttuğunuzdan ve ışığın yeterli olduğundan emin olun. Buruşuk veya çok silik fişlerde doğruluk oranı düşebilir.</li>
+          <li><strong>Aboneliğimi Nasıl İptal Ederim?</strong> Premium abonelikler uygulama mağazanız (App Store / Google Play) üzerinden yönetilir. Cihaz ayarlarınızdan "Abonelikler" kısmına giderek iptal sağlayabilirsiniz.</li>
+          <li><strong>Satın Alımları Geri Yükle</strong> Eğer cihaz değiştirirseniz veya uygulamayı yeniden yüklerseniz, Premium sayfasındaki "Satın Alımları Geri Yükle" butonuyla eski aboneliğinize anında kavuşabilirsiniz.</li>
+          <li><strong>Verilerim Güvende mi?</strong> Tüm verileriniz şifrelenmiş olarak saklanır. Dilediğiniz zaman profilinizden "Hesabı Sil" diyerek tüm verilerinizi kalıcı olarak silebilirsiniz.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- English Section -->
+    <div id="en" class="lang-section">
+      <div class="card">
+        <h2>Support & Help</h2>
+        <p>We are here for any questions, technical support requests, or feedback regarding Scaninvo. You can reach our team via the channels below.</p>
+        
+        <div style="text-align: center; margin: 2rem 0;">
+          <a href="mailto:support@scaninvo.com" class="contact-badge">✉️ support@scaninvo.com</a>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <ul>
+          <li><strong>Why are my receipts not being read?</strong> Make sure to hold the camera perpendicular to the receipt and ensure sufficient lighting. Accuracy may decrease with crumpled or very faded receipts.</li>
+          <li><strong>How do I cancel my subscription?</strong> Premium subscriptions are managed via your app store (App Store / Google Play). You can cancel by going to the "Subscriptions" section in your device settings.</li>
+          <li><strong>Restore Purchases</strong> If you change devices or reinstall the app, you can instantly regain your old subscription using the "Restore Purchases" button on the Premium page.</li>
+          <li><strong>Is my data safe?</strong> All your data is stored encrypted. You can permanently delete all your data at any time by selecting "Delete Account" from your profile.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- German Section -->
+    <div id="de" class="lang-section">
+      <div class="card">
+        <h2>Support & Hilfe</h2>
+        <p>Wir sind bei allen Fragen, technischen Supportanfragen oder Feedback zu Scaninvo für Sie da. Sie erreichen unser Team über die unten stehenden Kanäle.</p>
+        
+        <div style="text-align: center; margin: 2rem 0;">
+          <a href="mailto:support@scaninvo.com" class="contact-badge">✉️ support@scaninvo.com</a>
+        </div>
+
+        <h2>Häufig gestellte Fragen</h2>
+        <ul>
+          <li><strong>Warum werden meine Belege nicht gelesen?</strong> Halten Sie die Kamera senkrecht zum Beleg und achten Sie auf ausreichende Beleuchtung. Bei zerknitterten oder stark verblassten Belegen kann die Genauigkeit abnehmen.</li>
+          <li><strong>Wie kündige ich mein Abonnement?</strong> Premium-Abonnements werden über Ihren App Store (App Store / Google Play) verwaltet. Sie können kündigen, indem Sie in den Geräteeinstellungen zum Bereich "Abonnements" gehen.</li>
+          <li><strong>Käufe wiederherstellen</strong> Wenn Sie das Gerät wechseln oder die App neu installieren, können Sie Ihr altes Abonnement über die Schaltfläche "Käufe wiederherstellen" auf der Premium-Seite sofort wiedererlangen.</li>
+          <li><strong>Sind meine Daten sicher?</strong> Alle Ihre Daten werden verschlüsselt gespeichert. Sie können jederzeit alle Ihre Daten dauerhaft löschen, indem Sie in Ihrem Profil "Konto löschen" wählen.</li>
+        </ul>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    function setLang(lang) {
+      // Update buttons
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.textContent.toLowerCase().includes(lang === 'tr' ? 'türkçe' : lang === 'en' ? 'english' : 'deutsch')) {
+          btn.classList.add('active');
+        }
+      });
+      // Update sections
+      document.querySelectorAll('.lang-section').forEach(sec => {
+        sec.classList.remove('active');
+      });
+      document.getElementById(lang).classList.add('active');
+    }
+
+    // Auto detect language
+    const userLang = navigator.language || navigator.userLanguage;
+    if (userLang.startsWith('tr')) setLang('tr');
+    else if (userLang.startsWith('de')) setLang('de');
+    else setLang('en');
+  </script>
+</body>
+
+</html>

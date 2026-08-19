@@ -1,0 +1,8 @@
+{
+  "name": "Scaninvo",
+  "description": "Fiş ve faturalarınızı kameranızla tarayarak harcamalarınızı dijital olarak takip edin.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "prompt": ""
+}

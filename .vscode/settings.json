@@ -1,0 +1,15 @@
+{
+    "java.configuration.updateBuildConfiguration": "disabled",
+    "java.import.generatesMetadataFilesAtProjectRoot": false,
+    "java.import.exclusions": [
+        "**/node_modules/**",
+        "**/.git/**"
+    ],
+    "files.exclude": {
+        "**/node_modules/@revenuecat/purchases-capacitor/android": true,
+        "**/node_modules/@capacitor/android": true,
+        "**/node_modules/@capacitor/app/android": true,
+        "**/node_modules/@capacitor/filesystem/android": true,
+        "**/node_modules/@codetrix-studio/capacitor-google-auth/android": true
+    }
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.scaninvo",
+      "sha256_cert_fingerprints": [
+        "25:DE:1B:48:35:07:7E:7C:76:25:64:D0:6F:B0:33:60:9E:9A:CE:97:E6:24:73:75:0D:AE:4D:D3:9B:7C:79:C2"
+      ]
+    }
+  }
+]

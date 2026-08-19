@@ -1,0 +1,56 @@
+{
+  "name": "scaninvo",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^7.2.0",
+    "@capacitor-community/apple-sign-in": "^7.1.0",
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/app": "^7.1.0",
+    "@capacitor/browser": "^7.0.4",
+    "@capacitor/cli": "^7.4.3",
+    "@capacitor/core": "^7.4.3",
+    "@capacitor/filesystem": "^7.1.4",
+    "@capacitor/ios": "^7.4.3",
+    "@capacitor/share": "^7.0.2",
+    "@codetrix-studio/capacitor-google-auth": "^3.4.0-rc.4",
+    "@google/genai": "latest",
+    "@revenuecat/purchases-capacitor": "^11.2.15",
+    "clsx": "^2.1.1",
+    "cordova-plugin-buildinfo": "^4.0.0",
+    "cordova-plugin-compat": "^1.2.0",
+    "cordova-plugin-customurlscheme": "^5.0.2",
+    "cordova-plugin-inappbrowser": "^6.0.0",
+    "cordova-universal-links-plugin": "^1.2.1",
+    "dompurify": "^3.3.1",
+    "firebase": "^12.4.0",
+    "heic2any": "^0.0.4",
+    "lucide-react": "^0.562.0",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "react-is": "^19.2.8",
+    "react-router-dom": "^7.9.6",
+    "recharts": "^3.5.0",
+    "tailwind-merge": "^3.4.0",
+    "xlsx": "^0.18.5"
+  },
+  "overrides": {
+    "@codetrix-studio/capacitor-google-auth": {
+      "@capacitor/core": "^7.4.3"
+    }
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.0.5",
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.2.6",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "~5.8.2",
+    "vite": "^6.2.0"
+  }
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>63834002021-l08jteuba9707f35b42t83mgf6hcteef.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.63834002021-l08jteuba9707f35b42t83mgf6hcteef</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>63834002021-45gaauki6b8gbniv66jqbg8vgb88a070.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBZOzAbhXmd9TS5eivkm7lw9aL797nZFyA</string>
+	<key>GCM_SENDER_ID</key>
+	<string>63834002021</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.scaninvo.app</string>
+	<key>PROJECT_ID</key>
+	<string>scaninvoapp</string>
+	<key>STORAGE_BUCKET</key>
+	<string>scaninvoapp.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:63834002021:ios:3d90a1347ffd18e29dac8c</string>
+</dict>
+</plist>

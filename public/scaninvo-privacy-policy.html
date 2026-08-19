@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scaninvo — Privacy Policy / Gizlilik Politikası</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <link rel="apple-touch-icon" href="/assets/logo.png">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --background-gradient: radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.22), transparent 45%), radial-gradient(circle at 80% -10%, rgba(99, 102, 241, 0.28), transparent 52%), #020617;
+      --primary-color: #38bdf8;
+      --primary-strong: #0ea5e9;
+      --accent-color: #6366f1;
+      --surface-glass: rgba(15, 23, 42, 0.78);
+      --surface-elevated: rgba(15, 23, 42, 0.92);
+      --surface-border: rgba(148, 163, 184, 0.26);
+      --chip-background: rgba(148, 163, 184, 0.12);
+      --text-color: #e2e8f0;
+      --text-muted: #94a3b8;
+      --shadow-soft: 0 24px 48px rgba(2, 6, 23, 0.45);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-sm: 12px;
+      --transition: 0.3s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--background-gradient);
+      color: var(--text-color);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.7;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(2rem, 5vw, 3.2rem);
+    }
+
+    header,
+    main,
+    footer {
+      width: min(960px, 100%);
+      margin-inline: auto;
+    }
+
+    header {
+      background: var(--surface-elevated);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--surface-border);
+      box-shadow: var(--shadow-soft);
+      padding: clamp(1.75rem, 4vw, 2.6rem);
+      backdrop-filter: blur(18px);
+    }
+
+    .container {
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      background: var(--chip-background);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    h1 {
+      margin: 1rem 0 0.25rem;
+      font-size: clamp(1.95rem, 4vw, 2.4rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .lang {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-left: 0.75rem;
+      font-weight: 500;
+    }
+
+    .updated {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin: 0.35rem 0 0;
+    }
+
+    nav {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--text-color);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: transform var(--transition), background var(--transition), border var(--transition);
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: rgba(56, 189, 248, 0.46);
+      transform: translateY(-1px);
+      outline: none;
+    }
+
+    main {
+      margin-top: clamp(2rem, 4vw, 2.8rem);
+      display: grid;
+      gap: 1.6rem;
+    }
+
+    section {
+      background: var(--surface-glass);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--surface-border);
+      padding: clamp(1.75rem, 3vw, 2.35rem);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: clamp(1.45rem, 3.4vw, 1.8rem);
+      font-weight: 600;
+    }
+
+    h3 {
+      margin-top: 1.75rem;
+      font-size: clamp(1.05rem, 3vw, 1.2rem);
+      letter-spacing: 0.01em;
+    }
+
+    p {
+      margin: 1rem 0;
+      color: var(--text-color);
+    }
+
+    ul {
+      margin: 1rem 0;
+      padding-left: 1.25rem;
+      color: var(--text-muted);
+    }
+
+    li {
+      margin-bottom: 0.6rem;
+    }
+
+    strong {
+      color: var(--primary-color);
+      font-weight: 600;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      color: var(--accent-color);
+      font-size: 0.95em;
+    }
+
+    a {
+      color: var(--primary-color);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    section a:hover,
+    section a:focus-visible {
+      color: var(--primary-strong);
+      text-decoration: underline;
+      outline: none;
+    }
+
+    footer {
+      margin-top: clamp(2rem, 5vw, 3rem);
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--surface-border);
+      padding: clamp(1.5rem, 4vw, 2.25rem);
+      box-shadow: var(--shadow-soft);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      backdrop-filter: blur(16px);
+    }
+
+    footer .brand {
+      color: var(--primary-color);
+    }
+
+    ::selection {
+      background: rgba(56, 189, 248, 0.3);
+      color: var(--text-color);
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: clamp(1.25rem, 6vw, 2rem);
+      }
+
+      header,
+      main,
+      footer {
+        width: 100%;
+      }
+
+      section {
+        padding: clamp(1.5rem, 4vw, 2rem);
+      }
+
+      nav {
+        gap: 0.6rem;
+      }
+
+      nav a {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 1rem;
+      }
+
+      header {
+        padding: 1.5rem;
+      }
+
+      h1 {
+        font-size: 1.8rem;
+      }
+
+      section {
+        padding: 1.4rem;
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="container">
+      <span class="badge">Scaninvo</span>
+      <h1>Privacy Policy <span class="lang">/ Gizlilik Politikası</span></h1>
+      <p class="updated">Last updated / Son güncelleme: <strong>October 21, 2025</strong></p>
+      <nav>
+        <a href="#en">English</a>
+        <a href="#tr">Türkçe</a>
+        <a href="#de">Deutsch</a>
+        <a href="/scaninvo-data-deletion.html">Data Deletion</a>
+        <a href="mailto:support@scaninvo.com">Contact support@scaninvo.com</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- English Version -->
+    <section id="en" aria-labelledby="en-title">
+      <h2 id="en-title">Privacy Policy (English)</h2>
+      <p>Welcome to <span class="brand">Scaninvo</span>. This Privacy Policy explains how we collect, use, and protect
+        your information when you use our mobile and web application available on Android, iOS, and the web. By using
+        Scaninvo, you agree to this policy.</p>
+
+      <h3>1. Information We Collect</h3>
+      <ul>
+        <li><strong>Personal Information:</strong> Name, surname, email address, and phone number.</li>
+        <li><strong>Device Access:</strong> Camera access is required to scan receipts.</li>
+        <li><strong>Usage Data:</strong> Device type, browser, operating system, and app usage patterns.</li>
+      </ul>
+
+      <h3>2. How We Use Your Information</h3>
+      <ul>
+        <li>To process scanned receipts and generate spending and tax reports.</li>
+        <li>To authenticate users via <span class="mono">Google Auth</span> or <span class="mono">Apple Auth</span>.
+        </li>
+        <li>To improve user experience and optimize performance.</li>
+        <li>To analyze app usage via <span class="mono">Google Analytics</span>.</li>
+        <li>To serve ads via <span class="mono">Google AdMob</span> and <span class="mono">Google AdSense</span>.</li>
+        <li>To store and manage data via <span class="mono">Firebase Firestore</span> and host via <span
+            class="mono">Firebase Hosting</span>.</li>
+      </ul>
+
+      <h3>3. Third-Party Services</h3>
+      <p>We use trusted third-party services for hosting, analytics, authentication, and advertising. Their privacy
+        practices apply when they process data:</p>
+      <ul>
+        <li><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Google Firebase</a>
+        </li>
+        <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Analytics</a></li>
+        <li><a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener">Google AdMob</a>
+        </li>
+        <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google AdSense</a></li>
+        <li><a href="https://www.apple.com/legal/privacy/en-ww/" target="_blank" rel="noopener">Apple Sign‑in</a></li>
+      </ul>
+
+      <h3>4. Data Security</h3>
+      <p>We implement appropriate technical and organizational measures to protect your data. However, no method of
+        transmission over the Internet is 100% secure.</p>
+
+      <h3>5. Data Retention</h3>
+      <p>We retain personal information only as long as necessary to provide our services, meet legal obligations, or
+        resolve disputes. You may request deletion by contacting us.</p>
+
+      <h3>6. Your Rights</h3>
+      <ul>
+        <li>Access, correct, or delete your personal data.</li>
+        <li>Withdraw consent at any time.</li>
+        <li>Request details about our data processing.</li>
+      </ul>
+      <p>Contact us at <a href="mailto:support@scaninvo.com">support@scaninvo.com</a>.</p>
+
+      <h3>7. Children’s Privacy</h3>
+      <p>Our service is not intended for children under 13. We do not knowingly collect data from children.</p>
+
+      <h3>8. Changes to This Policy</h3>
+      <p>We may update this policy from time to time. Updates will be posted here with the new effective date.</p>
+
+      <h3>9. Contact</h3>
+      <p>Questions? Email <a href="mailto:support@scaninvo.com">support@scaninvo.com</a>. To request account or data
+        deletion, visit our <a href="/scaninvo-data-deletion.html" target="_blank" rel="noopener">Data Deletion
+          page</a>.</p>
+    </section>
+
+    <!-- Turkish Version -->
+    <section id="tr" aria-labelledby="tr-title">
+      <h2 id="tr-title">Gizlilik Politikası (Türkçe)</h2>
+      <p><span class="brand">Scaninvo</span>’ya hoş geldiniz. Bu Gizlilik Politikası, Android, iOS ve web üzerinden
+        sunulan uygulamamızı kullanırken verilerinizi nasıl topladığımızı, kullandığımızı ve koruduğumuzu açıklar.
+        Uygulamayı kullanarak bu politikayı kabul etmiş olursunuz.</p>
+
+      <h3>1. Toplanan Veriler</h3>
+      <ul>
+        <li><strong>Kişisel Bilgiler:</strong> Ad, soyad, e-posta adresi ve telefon numarası.</li>
+        <li><strong>Cihaz Erişimi:</strong> Fişleri taramak için kamera erişimi gereklidir.</li>
+        <li><strong>Kullanım Verileri:</strong> Cihaz tipi, tarayıcı, işletim sistemi ve kullanım alışkanlıkları.</li>
+      </ul>
+
+      <h3>2. Verilerin Kullanım Amaçları</h3>
+      <ul>
+        <li>Fişleri işlemek ve harcama/vergi raporları oluşturmak.</li>
+        <li><span class="mono">Google Auth</span> veya <span class="mono">Apple Auth</span> ile kullanıcı doğrulaması
+          yapmak.</li>
+        <li>Kullanıcı deneyimini ve performansı iyileştirmek.</li>
+        <li><span class="mono">Google Analytics</span> ile kullanım verilerini analiz etmek.</li>
+        <li><span class="mono">Google AdMob</span> ve <span class="mono">Google AdSense</span> ile reklam göstermek.
+        </li>
+        <li>Verileri <span class="mono">Firebase Firestore</span> üzerinde depolamak ve <span class="mono">Firebase
+            Hosting</span> ile sunmak.</li>
+      </ul>
+
+      <h3>3. Üçüncü Taraf Servisler</h3>
+      <p>Barındırma, analiz, kimlik doğrulama ve reklam hizmetleri için güvenilir üçüncü taraf servisler kullanıyoruz.
+        Bu servisler veri işlerken kendi gizlilik uygulamaları geçerlidir:</p>
+      <ul>
+        <li><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Google Firebase</a>
+        </li>
+        <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Analytics</a></li>
+        <li><a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener">Google AdMob</a>
+        </li>
+        <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google AdSense</a></li>
+        <li><a href="https://www.apple.com/legal/privacy/tr/" target="_blank" rel="noopener">Apple Giriş</a></li>
+      </ul>
+
+      <h3>4. Veri Güvenliği</h3>
+      <p>Verilerinizi korumak için uygun teknik ve idari önlemler uygularız. Ancak internet üzerinden iletimde mutlak
+        güvenlik garanti edilemez.</p>
+
+      <h3>5. Veri Saklama</h3>
+      <p>Kişisel veriler, hizmeti sunmak, yasal yükümlülükleri karşılamak veya uyuşmazlıkları çözmek için gerekli olduğu
+        süre boyunca saklanır. Silme talebi için bizimle iletişime geçebilirsiniz.</p>
+
+      <h3>6. Kullanıcı Hakları</h3>
+      <ul>
+        <li>Kişisel verilerinize erişme, düzeltme veya silme.</li>
+        <li>Her zaman açık rızayı geri çekme.</li>
+        <li>Veri işleme faaliyetlerimiz hakkında bilgi talep etme.</li>
+      </ul>
+      <p>Talepleriniz için <a href="mailto:support@scaninvo.com">support@scaninvo.com</a> adresinden bize ulaşın.</p>
+
+      <h3>7. Çocukların Gizliliği</h3>
+      <p>Hizmetimiz 13 yaşın altındaki çocuklara yönelik değildir; çocuklardan bilerek veri toplamıyoruz.</p>
+
+      <h3>8. Politika Değişiklikleri</h3>
+      <p>Bu politika zaman zaman güncellenebilir. Güncellemeler bu sayfada yeni yürürlük tarihi ile yayınlanır.</p>
+
+      <h3>9. İletişim</h3>
+      <p>Sorularınız için <a href="mailto:support@scaninvo.com">support@scaninvo.com</a> adresine e‑posta
+        gönderebilirsiniz. Hesap veya veri silme talepleri için <a href="/scaninvo-data-deletion.html" target="_blank"
+          rel="noopener">Veri Silme Talebi sayfamızı</a> ziyaret edin.</p>
+    </section>
+
+    <!-- German Version -->
+    <section id="de" aria-labelledby="de-title">
+      <h2 id="de-title">Datenschutzerklärung (Deutsch)</h2>
+      <p>Willkommen bei <span class="brand">Scaninvo</span>. Diese Datenschutzerklärung erläutert, wie wir Ihre Daten
+        erfassen, verwenden und schützen, wenn Sie unsere mobile und Web-Anwendung auf Android, iOS und im Web nutzen.
+        Durch die Nutzung von Scaninvo stimmen Sie dieser Richtlinie zu.</p>
+
+      <h3>1. Welche Daten wir erfassen</h3>
+      <ul>
+        <li><strong>Personenbezogene Daten:</strong> Vorname, Nachname, E-Mail-Adresse und Telefonnummer.</li>
+        <li><strong>Geräteberechtigungen:</strong> Kamerazugriff ist erforderlich, um Belege zu scannen.</li>
+        <li><strong>Nutzungsdaten:</strong> Gerätetyp, Betriebssystem, Browser und Nutzungsverhalten.</li>
+      </ul>
+
+      <h3>2. Wie wir Ihre Daten verwenden</h3>
+      <ul>
+        <li>Zur Verarbeitung gescannter Belege und Erstellung von Ausgaben- oder Steuerberichten.</li>
+        <li>Zur Authentifizierung von Nutzerinnen und Nutzern über <span class="mono">Google Auth</span> oder <span
+            class="mono">Apple Auth</span>.</li>
+        <li>Zur Verbesserung der Benutzererfahrung und Optimierung der Leistung.</li>
+        <li>Zur Analyse der App-Nutzung mittels <span class="mono">Google Analytics</span>.</li>
+        <li>Zur Ausspielung von Werbung über <span class="mono">Google AdMob</span> und <span class="mono">Google
+            AdSense</span>.</li>
+        <li>Zur Speicherung und Verwaltung von Daten über <span class="mono">Firebase Firestore</span> sowie zum Hosting
+          über <span class="mono">Firebase Hosting</span>.</li>
+      </ul>
+
+      <h3>3. Dienste von Drittanbietern</h3>
+      <p>Wir greifen auf vertrauenswürdige Drittanbieter für Hosting, Analysen, Authentifizierung und Werbung zurück.
+        Wenn diese Anbieter Daten verarbeiten, gelten deren eigene Datenschutzbestimmungen:</p>
+      <ul>
+        <li><a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener">Google Firebase</a>
+        </li>
+        <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google Analytics</a></li>
+        <li><a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener">Google AdMob</a>
+        </li>
+        <li><a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google AdSense</a></li>
+        <li><a href="https://www.apple.com/legal/privacy/de-ww/" target="_blank" rel="noopener">Apple Anmelden</a></li>
+      </ul>
+
+      <h3>4. Datensicherheit</h3>
+      <p>Wir setzen angemessene technische und organisatorische Maßnahmen ein, um Ihre Daten zu schützen. Dennoch ist
+        keine Übertragungsmethode über das Internet zu 100 % sicher.</p>
+
+      <h3>5. Aufbewahrung der Daten</h3>
+      <p>Wir speichern personenbezogene Daten nur so lange, wie es erforderlich ist, um unsere Dienste bereitzustellen,
+        gesetzliche Verpflichtungen zu erfüllen oder Streitigkeiten zu lösen. Sie können eine Löschung beantragen, indem
+        Sie uns kontaktieren.</p>
+
+      <h3>6. Ihre Rechte</h3>
+      <ul>
+        <li>Zugriff auf Ihre personenbezogenen Daten sowie deren Berichtigung oder Löschung.</li>
+        <li>Widerruf einer erteilten Einwilligung jederzeit.</li>
+        <li>Anforderung von Informationen über unsere Datenverarbeitung.</li>
+      </ul>
+      <p>Kontaktieren Sie uns unter <a href="mailto:support@scaninvo.com">support@scaninvo.com</a>.</p>
+
+      <h3>7. Datenschutz bei Kindern</h3>
+      <p>Unser Dienst richtet sich nicht an Kinder unter 13 Jahren. Wir erheben wissentlich keine Daten von Kindern.</p>
+
+      <h3>8. Änderungen dieser Richtlinie</h3>
+      <p>Wir können diese Richtlinie gelegentlich aktualisieren. Aktualisierungen werden hier mit dem neuen
+        Geltungsdatum veröffentlicht.</p>
+
+      <h3>9. Kontakt</h3>
+      <p>Fragen? Schreiben Sie an <a href="mailto:support@scaninvo.com">support@scaninvo.com</a>. Hinweise zur Konto-
+        oder Datenlöschung finden Sie auf unserer <a href="/scaninvo-data-deletion.html" target="_blank"
+          rel="noopener">Datenlöschungsseite</a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>This document is provided for general information and does not constitute legal advice. / Bu doküman genel
+        bilgilendirme amaçlıdır, hukuki danışmanlık yerine geçmez.</p>
+      <p>© <span class="brand">Scaninvo</span> 2025</p>
+    </div>
+  </footer>
+</body>
+
+</html>

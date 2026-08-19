@@ -1,0 +1,55 @@
+{
+  "project_info": {
+    "project_number": "63834002021",
+    "project_id": "scaninvoapp",
+    "storage_bucket": "scaninvoapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:63834002021:android:79b9899a336bd0e89dac8c",
+        "android_client_info": {
+          "package_name": "com.scaninvo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "63834002021-45gaauki6b8gbniv66jqbg8vgb88a070.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.scaninvo",
+            "certificate_hash": "286cbb8ac05be68ea528cfcb18e7153b4cdb2331"
+          }
+        },
+        {
+          "client_id": "63834002021-lsavr72u0elduh8fo7hhhj6i3jtuqhie.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.scaninvo",
+            "certificate_hash": "9f6eff111e56580403c52628ac9a269c80cc304d"
+          }
+        },
+        {
+          "client_id": "63834002021-pegs0p2pk8tf9u613hqpr5k5n2nq7p1u.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBNQT0PYfzTcycm97GsbIUVqhFWriml_9w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "63834002021-pegs0p2pk8tf9u613hqpr5k5n2nq7p1u.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

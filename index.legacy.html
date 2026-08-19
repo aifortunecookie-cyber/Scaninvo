@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin-allow-popups" />
+  <title>Scaninvo</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="apple-touch-icon" href="/assets/logo.png" />
+  <link rel="stylesheet" href="/src/index.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    (function loadCordovaBridge() {
+      const isCapacitorNative = typeof window !== 'undefined' && typeof window.Capacitor !== 'undefined'
+        ? window.Capacitor.isNativePlatform?.()
+        : window.location.protocol === 'capacitor:';
+
+      if (!isCapacitorNative) {
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = 'cordova.js';
+      script.defer = true;
+      script.onerror = () => {
+        console.warn('cordova.js could not be loaded; Cordova plugins may be unavailable.');
+      };
+      document.head.appendChild(script);
+    })();
+  </script>
+  <script type="importmap">
+      {
+        "imports": {
+          "@google/genai": "https://esm.run/@google/genai"
+        }
+      }
+    </script>
+</head>
+
+<body>
+  <main id="app-container">
+    <div id="intro-modal-backdrop" class="intro-modal-backdrop" role="presentation" hidden>
+      <div class="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-modal-title">
+        <button type="button" id="intro-close-btn" class="intro-close-btn" aria-label="Kapat"
+          data-i18n-aria-label="intro.close">
+          <i class="fas fa-times" aria-hidden="true"></i>
+        </button>
+        <span class="intro-badge" data-i18n="intro.badge">Scaninvo İpucu</span>
+        <h2 id="intro-modal-title" data-i18n="intro.title">Scaninvo'ya Hoş Geldiniz</h2>
+        <p class="intro-subtitle" data-i18n="intro.subtitle">
+          Dijital fiş asistanınızla yapabileceklerinizi hızlıca keşfedin.
+        </p>
+        <ul class="intro-feature-list">
+          <li data-i18n="intro.point.scan">
+            Fişlerinizi kamerayla tarayın ve yapay zeka ile otomatik olarak
+            sınıflandırın.
+          </li>
+          <li data-i18n="intro.point.organize">
+            Harcamalarınızı kategori bazında düzenleyin, KDV tutarlarını takip edin.
+          </li>
+          <li data-i18n="intro.point.report">
+            Tek dokunuşla Excel raporu alın ve bütçenizi her zaman kontrol altında tutun.
+          </li>
+        </ul>
+        <div class="intro-actions">
+          <label class="intro-checkbox">
+            <input type="checkbox" id="intro-hide-checkbox" />
+            <span data-i18n="intro.neverShow">Bir daha gösterme</span>
+          </label>
+          <button type="button" id="intro-continue-btn" class="btn btn-primary intro-continue">
+            <i class="fas fa-play" aria-hidden="true"></i>
+            <span data-i18n="intro.dismiss">Başlayalım</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <section id="auth-section">
+      <div class="auth-container">
+        <div class="language-switcher auth-language">
+          <label class="visually-hidden" for="language-select-auth" data-i18n="language.label">Dil</label>
+          <div class="auth-language-controls">
+            <div class="auth-language-flags" role="group" data-i18n-aria-label="language.label">
+              <button type="button" class="language-flag-button" data-auth-language-option="tr" aria-label="Türkçe">
+                <span class="language-flag" data-language="tr" aria-hidden="true"></span>
+                <span class="visually-hidden" data-auth-language-label="tr">Türkçe</span>
+              </button>
+              <button type="button" class="language-flag-button" data-auth-language-option="en" aria-label="English">
+                <span class="language-flag" data-language="en" aria-hidden="true"></span>
+                <span class="visually-hidden" data-auth-language-label="en">English</span>
+              </button>
+              <button type="button" class="language-flag-button" data-auth-language-option="de" aria-label="Deutsch">
+                <span class="language-flag" data-language="de" aria-hidden="true"></span>
+                <span class="visually-hidden" data-auth-language-label="de">Deutsch</span>
+              </button>
+            </div>
+            <button type="button" class="theme-toggle-btn theme-toggle-auth" data-theme-toggle aria-pressed="false"
+              data-i18n-aria-label="theme.toggle">
+              <span class="theme-toggle-icon" aria-hidden="true"></span>
+              <span class="theme-toggle-label" data-i18n="theme.light">Açık</span>
+            </button>
+          </div>
+          <select id="language-select-auth" class="visually-hidden" data-language-select
+            data-i18n-aria-label="language.label">
+            <option value="tr" data-i18n-option="language.option.tr">Türkçe</option>
+            <option value="en" data-i18n-option="language.option.en">English</option>
+            <option value="de" data-i18n-option="language.option.de">Deutsch</option>
+          </select>
+        </div>
+        <form id="login-form">
+          <h2 data-i18n="auth.loginTitle">Giriş Yap</h2>
+          <div class="form-group">
+            <label for="login-email" data-i18n="auth.emailLabel">E-posta</label>
+            <input type="email" id="login-email" required placeholder="E-posta"
+              data-i18n-placeholder="auth.emailPlaceholder" />
+          </div>
+          <div class="form-group">
+            <label for="login-password" data-i18n="auth.passwordLabel">Şifre</label>
+            <input type="password" id="login-password" required placeholder="Şifre"
+              data-i18n-placeholder="auth.passwordPlaceholder" />
+          </div>
+          <button type="submit" class="btn btn-primary">
+            <span data-i18n="auth.loginButton">Giriş</span>
+          </button>
+          <p class="auth-toggle">
+            <span data-i18n="auth.noAccount">Hesabın yok mu?</span>
+            <a href="#" id="show-register" data-i18n="auth.registerLink">Kayıt Ol</a>
+          </p>
+        </form>
+        <form id="register-form" class="auth-advanced-form" hidden novalidate>
+          <div class="form-heading">
+            <h2 data-i18n="auth.registerTitle">Kayıt Ol</h2>
+            <p data-i18n="auth.registerSubtitle">Seni ve şirketini daha yakından tanıyalım.</p>
+          </div>
+          <div class="register-grid">
+            <section class="register-card">
+              <div class="register-card-header">
+                <h3 data-i18n="auth.accountInfoHeading">Hesap Bilgileri</h3>
+                <p class="register-card-hint" data-i18n="auth.accountInfoSubheading">
+                  Bu bilgiler hesabını oluşturmak ve güvenliğini sağlamak için kullanılır.
+                </p>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="register-first-name" data-i18n="auth.firstNameLabel">Ad</label>
+                  <input type="text" id="register-first-name" required autocomplete="given-name" placeholder="Adınız"
+                    data-i18n-placeholder="auth.firstNamePlaceholder" />
+                </div>
+                <div class="form-group">
+                  <label for="register-last-name" data-i18n="auth.lastNameLabel">Soyad</label>
+                  <input type="text" id="register-last-name" required autocomplete="family-name" placeholder="Soyadınız"
+                    data-i18n-placeholder="auth.lastNamePlaceholder" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="register-email" data-i18n="auth.emailLabel">E-posta</label>
+                <input type="email" id="register-email" required autocomplete="email" placeholder="E-posta adresiniz"
+                  data-i18n-placeholder="auth.emailPlaceholder" />
+              </div>
+              <div class="form-group password-group">
+                <label for="register-password" data-i18n="auth.passwordLabel">Şifre</label>
+                <input type="password" id="register-password" required autocomplete="new-password"
+                  placeholder="Şifreniz" data-i18n-placeholder="auth.passwordPlaceholder" />
+                <div class="password-strength" id="password-strength">
+                  <div class="password-strength-bar" id="password-strength-bar"></div>
+                  <span class="password-strength-label" id="password-strength-label"
+                    data-i18n="auth.passwordStrength.weak">
+                    Zayıf
+                  </span>
+                </div>
+                <p class="input-hint" data-i18n="auth.passwordHint">
+                  Minimum 8 karakter; büyük/küçük harf, sayı ve sembol kombinasyonu önerilir.
+                </p>
+              </div>
+              <div class="form-group">
+                <label for="register-password-confirm" data-i18n="auth.confirmPasswordLabel">Şifreyi Onayla</label>
+                <input type="password" id="register-password-confirm" required autocomplete="new-password"
+                  placeholder="Şifrenizi tekrar girin" data-i18n-placeholder="auth.confirmPasswordPlaceholder" />
+              </div>
+            </section>
+            <section class="register-card">
+              <div class="register-card-header">
+                <h3 data-i18n="auth.contactInfoHeading">İş ve İletişim Bilgileri</h3>
+                <p class="register-card-hint" data-i18n="auth.contactInfoSubheading">
+                  Uygulama deneyimini özelleştirmek için birkaç detay daha.
+                </p>
+              </div>
+              <div class="form-group">
+                <label for="register-phone" data-i18n="auth.phoneLabel">Telefon Numarası</label>
+                <input type="tel" id="register-phone" autocomplete="tel" placeholder="+90 5xx xxx xx xx"
+                  data-i18n-placeholder="auth.phonePlaceholder" />
+              </div>
+              <div class="form-group">
+                <label for="register-company" data-i18n="auth.companyLabel">Şirket / Organizasyon</label>
+                <input type="text" id="register-company" autocomplete="organization" placeholder="Şirket adınız"
+                  data-i18n-placeholder="auth.companyPlaceholder" />
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="register-role" data-i18n="auth.roleLabel">Rolünüz</label>
+                  <select id="register-role" data-i18n-aria-label="auth.roleLabel">
+                    <option value="" data-i18n-option="auth.role.placeholder">Rolünüzü seçin</option>
+                    <option value="finance" data-i18n-option="auth.role.finance">Finans / Muhasebe</option>
+                    <option value="operations" data-i18n-option="auth.role.operations">Operasyon / Lojistik</option>
+                    <option value="management" data-i18n-option="auth.role.management">Yönetim</option>
+                    <option value="it" data-i18n-option="auth.role.it">IT / Yazılım</option>
+                    <option value="other" data-i18n-option="auth.role.other">Diğer</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="register-company-size" data-i18n="auth.companySizeLabel">Çalışan Sayısı</label>
+                  <select id="register-company-size" data-i18n-aria-label="auth.companySizeLabel">
+                    <option value="" data-i18n-option="auth.companySize.placeholder">Seçiniz</option>
+                    <option value="1-10" data-i18n-option="auth.companySize.1_10">1-10</option>
+                    <option value="11-50" data-i18n-option="auth.companySize.11_50">11-50</option>
+                    <option value="51-250" data-i18n-option="auth.companySize.51_250">51-250</option>
+                    <option value="250+" data-i18n-option="auth.companySize.250_plus">250+</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="register-country" data-i18n="auth.countryLabel">Ülke</label>
+                <select id="register-country" data-i18n-aria-label="auth.countryLabel">
+                  <option value="" data-i18n-option="auth.country.placeholder">Ülkenizi seçin</option>
+                  <option value="TR" data-i18n-option="auth.country.tr">Türkiye</option>
+                  <option value="DE" data-i18n-option="auth.country.de">Almanya</option>
+                  <option value="US" data-i18n-option="auth.country.us">Amerika Birleşik Devletleri</option>
+                  <option value="UK" data-i18n-option="auth.country.uk">Birleşik Krallık</option>
+                  <option value="OTHER" data-i18n-option="auth.country.other">Diğer</option>
+                </select>
+              </div>
+              <div class="checkbox-stack">
+                <label class="checkbox-group">
+                  <input type="checkbox" id="register-newsletter" />
+                  <span data-i18n="auth.checkbox.newsletter">
+                    Ürün güncellemelerini ve kampanyaları e-posta ile almak istiyorum.
+                  </span>
+                </label>
+                <label class="checkbox-group required">
+                  <input type="checkbox" id="register-terms" required />
+                  <span data-i18n-html="auth.checkbox.terms">
+                    <a href="/scaninvo-terms.html" target="_blank" rel="noopener">Hizmet Şartları</a> ve
+                    <a href="/scaninvo-privacy-policy.html" target="_blank" rel="noopener">Gizlilik Politikası</a>'nı
+                    okudum ve kabul ediyorum.
+                  </span>
+                </label>
+                <p class="input-hint" data-i18n-html="auth.termsHint">
+                  Kayıt olarak verilerinizin gizlilik politikamıza uygun biçimde işleneceğini kabul etmiş olursunuz.
+                  <a href="/scaninvo-data-deletion.html" target="_blank" rel="noopener">Veri silme</a> sürecini
+                  inceleyin.
+                </p>
+              </div>
+            </section>
+          </div>
+          <div class="register-form-footer">
+            <button type="submit" class="btn btn-primary">
+              <span data-i18n="auth.registerButton">Kayıt Ol</span>
+            </button>
+            <p class="auth-toggle">
+              <span data-i18n="auth.hasAccount">Zaten hesabın var mı?</span>
+              <a href="#" id="show-login" data-i18n="auth.loginLink">Giriş Yap</a>
+            </p>
+          </div>
+        </form>
+        <div class="social-auth">
+          <span class="auth-divider"><span data-i18n="auth.divider">veya</span></span>
+          <button type="button" id="google-auth-btn" class="btn btn-google">
+            <span class="google-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#EA4335"
+                  d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+                <path fill="#4285F4"
+                  d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+                <path fill="#FBBC05"
+                  d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+                <path fill="#34A853"
+                  d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+                <path fill="none" d="M0 0h48v48H0z" />
+              </svg>
+            </span>
+            <span data-i18n="auth.googleButton">Google ile devam et</span>
+          </button>
+        </div>
+        <p id="auth-error" class="error-message"></p>
+      </div>
+    </section>
+
+    <div id="main-app" hidden>
+      <header class="app-header">
+        <div class="header-bar">
+          <div class="header-brand">
+            <div class="brand-logo" aria-hidden="true">
+              <img src="/assets/logo.png" alt="Scaninvo" />
+            </div>
+            <div class="brand-text">
+              <h1 class="app-title">
+                <span data-i18n="app.name">Scaninvo</span>
+              </h1>
+              <p class="brand-subtitle" data-i18n="app.subtitle">Dijital Muhasebe Asistanınız</p>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="theme-toggle-btn" class="theme-toggle-btn" data-theme-toggle aria-pressed="false"
+              data-i18n-aria-label="theme.toggle">
+              <span class="theme-toggle-icon" aria-hidden="true"></span>
+              <span class="theme-toggle-label" data-i18n="theme.light">Açık</span>
+            </button>
+            <div class="language-switcher header-language">
+              <label class="visually-hidden" for="language-select-app" data-i18n="language.label">Dil</label>
+              <div class="language-select-wrapper" data-language-dropdown>
+                <button type="button" class="language-flag-button" data-language-trigger aria-haspopup="menu"
+                  aria-expanded="false" aria-controls="header-language-menu">
+                  <span class="language-flag" data-language-flag data-language="tr" aria-hidden="true"></span>
+                  <span class="visually-hidden" data-language-active-label>Türkçe</span>
+                </button>
+                <ul class="language-menu" id="header-language-menu" role="menu" data-language-menu hidden>
+                  <li>
+                    <button type="button" class="language-option" data-language-option="tr" role="menuitemradio"
+                      aria-checked="false">
+                      <span class="language-option-flag" data-language="tr" aria-hidden="true"></span>
+                      <span class="visually-hidden" data-language-option-hidden-label>Türkçe</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="language-option" data-language-option="en" role="menuitemradio"
+                      aria-checked="false">
+                      <span class="language-option-flag" data-language="en" aria-hidden="true"></span>
+                      <span class="visually-hidden" data-language-option-hidden-label>English</span>
+                    </button>
+                  </li>
+                  <li>
+                    <button type="button" class="language-option" data-language-option="de" role="menuitemradio"
+                      aria-checked="false">
+                      <span class="language-option-flag" data-language="de" aria-hidden="true"></span>
+                      <span class="visually-hidden" data-language-option-hidden-label>Deutsch</span>
+                    </button>
+                  </li>
+                </ul>
+                <select id="language-select-app" class="language-native-select visually-hidden" data-language-select
+                  data-i18n-aria-label="language.label" aria-hidden="true" tabindex="-1">
+                  <option value="tr" data-i18n-option="language.option.tr">Türkçe</option>
+                  <option value="en" data-i18n-option="language.option.en">English</option>
+                  <option value="de" data-i18n-option="language.option.de">Deutsch</option>
+                </select>
+              </div>
+            </div>
+            <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Menüyü aç" aria-expanded="false"
+              aria-controls="primary-navigation">
+              <span class="nav-toggle-text" data-i18n="nav.menu">Menu</span>
+              <i class="fas fa-chevron-down nav-toggle-icon" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="app-content" id="app-content">
+        <section id="upload-section" class="app-section">
+          <h2 data-i18n="upload.title">Fiş Yükleyin</h2>
+          <p data-i18n="upload.description">
+            Harcamalarınızı dijitalleştirmek için fişinizin fotoğrafını çekin veya galeriden yükleyin.
+          </p>
+          <div class="button-group">
+            <button id="start-camera-btn" class="btn btn-primary">
+              <i class="fas fa-camera"></i>
+              <span data-i18n="upload.useCamera">Kamerayı Kullan</span>
+            </button>
+            <button id="upload-btn" class="btn">
+              <i class="fas fa-image"></i>
+              <span data-i18n="upload.useGallery">Galeriden Seç</span>
+            </button>
+          </div>
+          <input type="file" id="file-input" accept="image/*" hidden />
+        </section>
+
+        <section id="camera-section" class="app-section">
+          <div class="camera-feed">
+            <video id="camera-view" autoplay playsinline></video>
+            <canvas id="camera-canvas" hidden></canvas>
+            <div class="camera-overlay">
+              <button type="button" class="camera-close-btn" id="close-camera-btn" aria-label="Kamerayı kapat"
+                data-i18n-aria-label="camera.close">
+                <i class="fas fa-times"></i>
+              </button>
+              <div class="camera-detection-frame" id="camera-detection-frame" hidden></div>
+              <div class="camera-controls camera-controls-overlay">
+                <div class="camera-control-group camera-control-group-left">
+                  <button id="flash-toggle-btn" type="button" class="camera-action-btn camera-icon-only"
+                    data-active="false" hidden aria-pressed="false" data-i18n-on="camera.flashOn"
+                    data-i18n-off="camera.flashOff">
+                    <i class="fas fa-bolt" aria-hidden="true"></i>
+                    <span class="visually-hidden" data-i18n="camera.flashOff">Flash Kapalı</span>
+                  </button>
+                  <button id="macro-toggle-btn" type="button" class="camera-action-btn camera-icon-only"
+                    data-active="false" hidden aria-pressed="false" data-i18n-on="camera.macroOn"
+                    data-i18n-off="camera.macroOff">
+                    <i class="fas fa-leaf" aria-hidden="true"></i>
+                    <span class="visually-hidden" data-i18n="camera.macroOff">Makro Kapalı</span>
+                  </button>
+                </div>
+                <div class="camera-focus-indicator" id="focus-mode-indicator" aria-live="polite">AF</div>
+                <button id="capture-btn" class="btn btn-capture" aria-label="Fotoğraf Çek"
+                  data-i18n-aria-label="camera.capture">
+                  <i class="fas fa-circle"></i>
+                </button>
+                <div class="camera-control-group camera-control-group-right">
+                  <button id="focus-assist-btn" type="button" class="camera-action-btn camera-icon-only" hidden
+                    data-i18n-aria-label="camera.focusAssist">
+                    <i class="fas fa-crosshairs" aria-hidden="true"></i>
+                    <span class="visually-hidden" data-i18n="camera.focusAssist">Netle</span>
+                  </button>
+                  <span id="camera-status-hint" class="camera-status-hint" hidden aria-live="polite"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="loading-section" class="app-section">
+          <div class="spinner"></div>
+          <p data-i18n="loading.message">Fiş verileri analiz ediliyor... Lütfen bekleyin.</p>
+        </section>
+
+        <section id="receipt-list-section" class="app-section">
+          <h2 data-i18n="receipts.title">Harcamalarım</h2>
+          <div class="filter-controls">
+            <div class="filter-actions">
+              <button type="button" id="clear-filters-btn" class="filters-clear-btn" data-i18n="receipts.clearFilters">
+                Filtreleri temizle
+              </button>
+              <div class="filter-sort">
+                <label for="receipt-sort-select" class="visually-hidden" data-i18n="receipts.sort.label">Sırala</label>
+                <select id="receipt-sort-select" class="filter-sort-select" aria-label="Sıralama"
+                  data-i18n-aria-label="receipts.sort.label">
+                  <option value="latest" data-i18n-option="receipts.sort.latest">Son Tarama</option>
+                  <option value="name" data-i18n-option="receipts.sort.name">İsme Göre</option>
+                  <option value="amount" data-i18n-option="receipts.sort.amount">Tutar (Yüksekten)</option>
+                </select>
+              </div>
+              <div class="filter-actions-group">
+                <button type="button" id="toggle-filters-btn" class="btn btn-secondary btn-small filters-toggle-btn"
+                  aria-expanded="false" data-i18n-aria-label="receipts.filters.toggleOpen">
+                  <span data-i18n="receipts.filters.toggleOpen">Filtreler</span>
+                </button>
+                <button id="export-excel-btn" class="btn btn-secondary btn-small btn-icon-text"
+                  title="Excel Olarak Dışa Aktar" data-i18n-title="receipts.exportExcel">
+                  <span data-i18n="receipts.exportExcel">Excel</span>
+                  <i class="fas fa-file-excel" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <div class="filters-panel" id="filters-panel" hidden>
+              <div class="filter-field">
+                <label for="keyword-filter" data-i18n="receipts.filters.keywordLabel">Kelime Filtreleme</label>
+                <input type="text" id="keyword-filter" placeholder="İşletme veya ürüne göre ara..."
+                  data-i18n-placeholder="receipts.filters.keywordPlaceholder"
+                  data-i18n-aria-label="receipts.filters.keywordAria">
+              </div>
+              <div class="filter-field">
+                <label for="category-filter" data-i18n="receipts.filters.categoryLabel">Kategoriye Göre Filtrele</label>
+                <select id="category-filter" data-i18n-aria-label="receipts.filters.categoryAria">
+                  <option value="" data-i18n-option="receipts.filters.categoryAll">Tüm Kategoriler</option>
+                </select>
+              </div>
+              <div class="filter-field filter-field-inline">
+                <div class="filter-field-item">
+                  <label for="start-date-filter" data-i18n="receipts.filters.startLabel">Başlangıç Tarihi</label>
+                  <input type="date" id="start-date-filter" data-i18n-aria-label="receipts.filters.startAria">
+                </div>
+                <div class="filter-field-item">
+                  <label for="end-date-filter" data-i18n="receipts.filters.endLabel">Bitiş Tarihi</label>
+                  <input type="date" id="end-date-filter" data-i18n-aria-label="receipts.filters.endAria">
+                </div>
+              </div>
+              <div class="filter-field filter-field-inline">
+                <div class="filter-field-item">
+                  <label for="amount-min-filter" data-i18n="receipts.filters.amountMinLabel">Minimum Tutar</label>
+                  <input type="number" id="amount-min-filter" step="0.01" placeholder="0.00"
+                    data-i18n-placeholder="receipts.filters.amountPlaceholder"
+                    data-i18n-aria-label="receipts.filters.amountMinAria">
+                </div>
+                <div class="filter-field-item">
+                  <label for="amount-max-filter" data-i18n="receipts.filters.amountMaxLabel">Maksimum Tutar</label>
+                  <input type="number" id="amount-max-filter" step="0.01" placeholder="0.00"
+                    data-i18n-placeholder="receipts.filters.amountPlaceholder"
+                    data-i18n-aria-label="receipts.filters.amountMaxAria">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div id="receipt-list-container">
+            <!-- Saved receipts will be listed here -->
+          </div>
+        </section>
+
+        <section id="dashboard-section" class="app-section active">
+          <h2 data-i18n="dashboard.title">Analiz Paneli</h2>
+
+          <h3 class="sub-header sub-header-with-select">
+            <label for="dashboard-month-select" class="sr-only" data-i18n="dashboard.monthSelector.label">Analiz
+              dönemi</label>
+            <select id="dashboard-month-select" class="month-select" aria-label="Analiz dönemi"
+              data-i18n-aria-label="dashboard.monthSelector.aria"></select>
+            <label for="dashboard-year-select" class="sr-only" data-i18n="dashboard.yearSelector.label">Analiz
+              yılı</label>
+            <select id="dashboard-year-select" class="year-select" aria-label="Analiz yılı"
+              data-i18n-aria-label="dashboard.yearSelector.aria"></select>
+            <button type="button" id="dashboard-year-all-btn" class="dashboard-filter-btn" aria-pressed="false"
+              data-i18n="dashboard.yearAll">
+              Tüm Yıllar
+            </button>
+          </h3>
+          <div class="dashboard-grid">
+            <div class="stat-card">
+              <h3 data-i18n="dashboard.stats.totalSpentMonth">Toplam Harcama</h3>
+              <p id="total-spent-month">0.00 ₺</p>
+            </div>
+            <div class="stat-card">
+              <h3 data-i18n="dashboard.stats.receiptCountMonth">Fiş Sayısı</h3>
+              <p id="receipt-count-month">0</p>
+            </div>
+            <div class="stat-card">
+              <h3 data-i18n="dashboard.stats.totalVatMonth">Toplam KDV</h3>
+              <p id="total-vat-month">0.00 ₺</p>
+            </div>
+            <div class="stat-card stat-card-chart">
+              <h3 data-i18n="dashboard.stats.vatBreakdown">KDV Dağılımı</h3>
+              <div id="vat-breakdown-container">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <h3 class="sub-header" data-i18n="dashboard.overview">Genel Bakış</h3>
+          <div class="dashboard-grid">
+            <div class="stat-card">
+              <h3 data-i18n="dashboard.stats.totalSpentAll">Toplam Harcama (Tümü)</h3>
+              <p id="total-spent-all-time">0.00 ₺</p>
+            </div>
+            <div class="stat-card">
+              <h3 data-i18n="dashboard.stats.receiptCountAll">Toplam Fiş Sayısı</h3>
+              <p id="receipt-count-all-time">0</p>
+            </div>
+            <div class="stat-card">
+              <h3 data-i18n="dashboard.stats.averageSpent">Fiş Başına Ortalama</h3>
+              <p id="average-spent-all-time">0.00 ₺</p>
+            </div>
+          </div>
+          <div id="dashboard-budget-tracker" class="budget-tracker collapsible" data-collapsible>
+            <div class="collapsible-header">
+              <h3 data-i18n="dashboard.budgetTracker">Aylık Bütçe Durumu</h3>
+              <button type="button" class="collapsible-toggle" data-collapsible-toggle aria-expanded="true"
+                aria-label="Paneli aç/kapat" data-i18n-aria-label="collapsible.toggle"
+                data-i18n-title="collapsible.toggle">
+                <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                <span class="visually-hidden" data-i18n="collapsible.toggle">Paneli aç/kapat</span>
+              </button>
+            </div>
+            <div class="collapsible-content">
+              <div class="progress-bar-container">
+                <div id="dashboard-budget-progress" class="progress-bar"></div>
+              </div>
+              <div class="budget-summary">
+                <span id="dashboard-budget-spent">0.00 ₺</span> / <span id="dashboard-budget-total">0.00 ₺</span>
+              </div>
+            </div>
+          </div>
+          <div class="chart-container category-list-container collapsible" data-collapsible>
+            <div class="collapsible-header">
+              <h3 data-i18n="dashboard.categoryChartTitle">Kategori Dağılımı (Seçilen Dönem)</h3>
+              <button type="button" class="collapsible-toggle" data-collapsible-toggle aria-expanded="true"
+                aria-label="Paneli aç/kapat" data-i18n-aria-label="collapsible.toggle"
+                data-i18n-title="collapsible.toggle">
+                <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                <span class="visually-hidden" data-i18n="collapsible.toggle">Paneli aç/kapat</span>
+              </button>
+            </div>
+            <div class="collapsible-content">
+              <div id="category-list" class="category-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+          <div class="chart-container collapsible" data-collapsible>
+            <div class="collapsible-header">
+              <h3 data-i18n="dashboard.trendChartTitle">Aylık Harcama Trendi</h3>
+              <button type="button" class="collapsible-toggle" data-collapsible-toggle aria-expanded="true"
+                aria-label="Paneli aç/kapat" data-i18n-aria-label="collapsible.toggle"
+                data-i18n-title="collapsible.toggle">
+                <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                <span class="visually-hidden" data-i18n="collapsible.toggle">Paneli aç/kapat</span>
+              </button>
+            </div>
+            <div class="collapsible-content">
+              <canvas id="trend-chart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <section id="membership-section" class="app-section">
+          <h2 data-i18n="membership.title">Üyelik Planları</h2>
+          <p data-i18n="membership.description">İhtiyaçlarınıza uygun planı seçin. Satın alma işlemleri mobil
+            uygulamalarda iOS In-App Purchase ve Android Play Billing üzerinden tamamlanır.</p>
+          <p id="membership-status" class="status-message"></p>
+
+          <div class="plan-grid">
+            <article class="plan-card" data-plan="free">
+              <h3 data-i18n="membership.plan.free.title">Ücretsiz Plan</h3>
+              <p class="plan-price" data-i18n="membership.plan.free.price">0 ₺</p>
+              <ul class="plan-features">
+                <li data-i18n="membership.plan.free.feature1">Günde 1 fiş tarama hakkı</li>
+                <li data-i18n="membership.plan.free.feature2">Fişler ay sonunda otomatik temizlenir</li>
+                <li data-i18n="membership.plan.free.feature3">Temel raporlama ve bütçe araçları</li>
+              </ul>
+              <div class="plan-actions">
+                <button type="button" class="btn btn-secondary plan-select-btn" data-plan="free"
+                  data-i18n="membership.plan.free.cta">Ücretsiz plana devam et</button>
+              </div>
+            </article>
+
+            <article class="plan-card" data-plan="premium-monthly">
+              <div class="plan-badge-top" data-i18n="membership.plan.popularBadge">Popüler</div>
+              <h3 data-i18n="membership.plan.personal.title">Kişisel Plan</h3>
+              <p class="plan-price" data-i18n="membership.plan.personal.price">299 ₺ / Ay</p>
+              <ul class="plan-features">
+                <li data-i18n="membership.plan.personal.feature1">Aylık 500 fiş tarama hakkı</li>
+                <li data-i18n="membership.plan.personal.feature2">Sınırsız veri saklama</li>
+                <li data-i18n="membership.plan.personal.feature3">Detaylı analiz &amp; dışa aktarma</li>
+              </ul>
+              <div class="plan-actions">
+                <button type="button" class="btn btn-primary plan-select-btn" data-plan="premium-monthly"
+                  data-platform="ios"><i class="fab fa-apple"></i> <span data-i18n="membership.plan.personal.iosCta">iOS
+                    üzerinden satın al</span></button>
+                <button type="button" class="btn btn-primary plan-select-btn" data-plan="premium-monthly"
+                  data-platform="android"><i class="fab fa-google-play"></i> <span
+                    data-i18n="membership.plan.personal.androidCta">Android üzerinden satın al</span></button>
+              </div>
+            </article>
+
+            <article class="plan-card" data-plan="corporate">
+              <h3 data-i18n="membership.plan.corporate.title">Kurumsal Plan</h3>
+              <p class="plan-price" data-i18n="membership.plan.corporate.price">1999 ₺ / Ay</p>
+              <ul class="plan-features">
+                <li data-i18n="membership.plan.corporate.feature1">Aylık 10.000 fiş tarama hakkı</li>
+                <li data-i18n="membership.plan.corporate.feature2">Üyelik boyunca veri saklama garantisi</li>
+                <li data-i18n="membership.plan.corporate.feature3">Özel ekip desteği</li>
+              </ul>
+              <div class="plan-actions">
+                <button type="button" class="btn btn-primary plan-select-btn" data-plan="corporate"
+                  data-platform="ios"><i class="fab fa-apple"></i> <span
+                    data-i18n="membership.plan.corporate.iosCta">iOS üzerinden satın al</span></button>
+                <button type="button" class="btn btn-primary plan-select-btn" data-plan="corporate"
+                  data-platform="android"><i class="fab fa-google-play"></i> <span
+                    data-i18n="membership.plan.corporate.androidCta">Android üzerinden satın al</span></button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="profile-section" class="app-section">
+
+          <h2 data-i18n="profile.title">Profilim</h2>
+          <div class="profile-avatar" id="profile-avatar">?</div>
+          <form id="profile-form">
+            <div class="form-group">
+              <label for="profile-name" data-i18n="profile.nameLabel">Ad Soyad</label>
+              <input type="text" id="profile-name" placeholder="Adınızı girin"
+                data-i18n-placeholder="profile.namePlaceholder" />
+            </div>
+            <div class="form-group">
+              <label for="profile-email" data-i18n="profile.emailLabel">E-posta</label>
+              <input type="email" id="profile-email" readonly />
+            </div>
+            <div class="profile-meta">
+              <p><strong data-i18n="profile.meta.registered">Kayıt Tarihi:</strong> <span id="profile-created"></span>
+              </p>
+              <p><strong data-i18n="profile.meta.providers">Giriş Yöntemi:</strong> <span id="profile-providers"></span>
+              </p>
+              <p><strong data-i18n="profile.meta.uid">UID:</strong> <span id="profile-uid"></span></p>
+            </div>
+            <div class="button-group profile-buttons">
+              <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> <span
+                  data-i18n="profile.updateButton">Bilgileri Güncelle</span></button>
+            </div>
+            <p id="profile-status" class="status-message"></p>
+          </form>
+          <div class="profile-subsection">
+            <h3 data-i18n="profile.membership.title">Üyelik Durumu</h3>
+            <div class="info-row">
+              <span class="info-label" data-i18n="profile.membership.planLabel">Plan</span>
+              <span id="membership-tier" class="info-value">Ücretsiz Plan</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label" data-i18n="profile.membership.statusLabel">Durum</span>
+              <span id="membership-status-value" class="info-value">Aktif</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label" data-i18n="profile.membership.platformLabel">Platform</span>
+              <span id="membership-platform" class="info-value">Web</span>
+            </div>
+            <div class="info-row">
+              <span class="info-label" data-i18n="profile.membership.renewalLabel">Yenileme</span>
+              <span id="membership-renewal" class="info-value">Yenileme tarihi henüz belirlenmedi</span>
+            </div>
+            <p class="membership-helper" data-i18n="profile.membership.helper">Mobil uygulamalarda Premium üyelikler iOS
+              IAP ve Android Play Billing üzerinden yönetilecektir.</p>
+          </div>
+          <div class="profile-subsection profile-security">
+            <h3 data-i18n="profile.security.title">Hesap Güvenliği</h3>
+            <p class="profile-security-helper" data-i18n="profile.security.helper">E-posta ve şifre ile giriş yapan
+              kullanıcılar şifrelerini buradan güncelleyebilir.</p>
+            <p id="password-update-disabled" class="status-message info" data-i18n="profile.security.oauthInfo" hidden>
+              Google veya Apple hesabıyla giriş yaptığınız için şifreyi bu uygulamada güncelleyemezsiniz.
+            </p>
+            <form id="password-update-form" class="profile-password-form">
+              <div class="form-group">
+                <label for="password-current" data-i18n="profile.security.currentPasswordLabel">Mevcut Şifre</label>
+                <input type="password" id="password-current" autocomplete="current-password" required
+                  placeholder="Şifreniz" data-i18n-placeholder="profile.security.currentPasswordPlaceholder" />
+              </div>
+              <div class="form-group">
+                <label for="password-new" data-i18n="profile.security.newPasswordLabel">Yeni Şifre</label>
+                <input type="password" id="password-new" autocomplete="new-password" required placeholder="Yeni şifre"
+                  data-i18n-placeholder="profile.security.newPasswordPlaceholder" />
+                <p class="input-hint" data-i18n="profile.security.passwordHint">Şifreniz en az 8 karakter olmalı ve
+                  harf, sayı, sembol içermelidir.</p>
+              </div>
+              <div class="form-group">
+                <label for="password-confirm" data-i18n="profile.security.confirmPasswordLabel">Yeni Şifre
+                  (Tekrar)</label>
+                <input type="password" id="password-confirm" autocomplete="new-password" required
+                  placeholder="Yeni şifrenizi tekrar girin"
+                  data-i18n-placeholder="profile.security.confirmPasswordPlaceholder" />
+              </div>
+              <div id="password-update-status" class="status-message" aria-live="polite"></div>
+              <div class="profile-password-actions">
+                <button type="submit" class="btn btn-primary">
+                  <span data-i18n="profile.security.updateButton">Şifreyi Güncelle</span>
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="profile-subsection profile-budget" id="budget-section">
+            <h3 data-i18n="budget.title">Bütçe Yönetimi</h3>
+            <p class="profile-budget-description" data-i18n="budget.description">Aylık harcama hedefinizi belirleyerek
+              finansal durumunuzu kontrol altında tutun.</p>
+            <form id="budget-form" class="profile-budget-form">
+              <label class="profile-budget-field" for="monthly-budget" data-i18n-html="budget.inputLabel">Aylık Bütçe
+                (<span class="currency-symbol">₺</span>)</label>
+              <div class="profile-budget-input">
+                <input type="number" id="monthly-budget" name="monthly-budget" step="10" placeholder="Örn: 5000"
+                  data-i18n-placeholder="budget.inputPlaceholder" />
+                <button type="submit" class="btn btn-primary btn-compact">
+                  <i class="fas fa-save"></i> <span data-i18n="budget.saveButton">Bütçeyi Kaydet</span>
+                </button>
+              </div>
+            </form>
+            <div id="main-budget-tracker" class="profile-budget-summary">
+              <span class="profile-budget-summary-title" data-i18n="budget.mainTrackerTitle">Aylık Bütçe Durumu</span>
+              <div class="progress-bar-container profile-budget-progress">
+                <div id="main-budget-progress" class="progress-bar"></div>
+              </div>
+              <div class="profile-budget-values">
+                <span id="main-budget-spent">0.00 ₺</span>
+                <span class="profile-budget-divider">/</span>
+                <span id="main-budget-total">0.00 ₺</span>
+              </div>
+              <p id="budget-status-message"></p>
+            </div>
+          </div>
+          <div class="profile-subsection">
+            <h3 data-i18n="profile.preferences.title">Hesap Tercihleri</h3>
+            <div class="form-group">
+              <label for="currency-select" data-i18n="profile.preferences.currencyLabel">Görüntüleme Para Birimi</label>
+              <select id="currency-select" name="currency">
+                <option value="TRY" data-i18n-option="currency.try">Türk Lirası (₺)</option>
+                <option value="USD" data-i18n-option="currency.usd">ABD Doları ($)</option>
+                <option value="EUR" data-i18n-option="currency.eur">Euro (€)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="language-select-profile" data-i18n="profile.preferences.languageLabel">Uygulama Dili</label>
+              <select id="language-select-profile" data-language-select data-i18n-aria-label="language.label">
+                <option value="tr" data-i18n-option="language.option.tr">Türkçe</option>
+                <option value="en" data-i18n-option="language.option.en">English</option>
+                <option value="de" data-i18n-option="language.option.de">Deutsch</option>
+              </select>
+            </div>
+            <p class="membership-helper" data-i18n="profile.preferences.helper">Seçtiğiniz para birimi fiş ve rapor
+              formatında kullanılacaktır.</p>
+          </div>
+          <div class="profile-subsection">
+            <h3 data-i18n="profile.usage.title">Kullanım Özeti</h3>
+            <div class="usage-grid">
+              <div class="usage-card">
+                <span class="usage-label" data-i18n="usage.dailyLabel">Bugünkü Kullanım</span>
+                <span id="usage-daily" class="usage-value">0 / 1</span>
+                <span id="usage-daily-helper" class="usage-helper">Kalan hak: 1</span>
+              </div>
+              <div class="usage-card">
+                <span class="usage-label" data-i18n="usage.monthlyLabel">Aylık Kullanım</span>
+                <span id="usage-monthly" class="usage-value">0 / 31</span>
+                <span id="usage-monthly-helper" class="usage-helper">Kalan hak: 31</span>
+              </div>
+              <div class="usage-card">
+                <span class="usage-label" data-i18n="usage.totalLabel">Toplam Saklanan Fiş</span>
+                <span id="usage-total-receipts" class="usage-value">0</span>
+                <span id="usage-retention-helper" class="usage-helper">Fişleriniz üyelik devam ettiği sürece
+                  güvende.</span>
+              </div>
+              <div class="usage-card">
+                <span class="usage-label" data-i18n="usage.lastLabel">Son Fiş</span>
+                <span id="usage-last-receipt" class="usage-value">Henüz fiş yok</span>
+              </div>
+            </div>
+          </div>
+          <div class="profile-subsection">
+            <h3>Gizlilik</h3>
+            <p>
+              Gizlilik politikamızı görüntülemek için
+              <a href="/scaninvo-privacy-policy.html" target="_blank" rel="noopener">bu bağlantıyı</a>
+              kullanabilirsiniz. Hesap/veri silme sürecine ilişkin bilgiler için
+              <a href="/scaninvo-data-deletion.html" target="_blank" rel="noopener">veri silme talebi sayfasını</a>
+              ziyaret edin. Güncel <a href="/scaninvo-terms.html" target="_blank" rel="noopener">Hizmet Şartları</a>'na
+              bu sayfadan ulaşabilirsiniz.
+            </p>
+          </div>
+          <div class="profile-subsection profile-danger-zone">
+            <h3 data-i18n="profile.deleteAccount.title">Hesabı Sil</h3>
+            <p data-i18n="profile.deleteAccount.description">Hesabınızı ve saklanan tüm fişleri kalıcı olarak silin.</p>
+            <button type="button" id="delete-account-btn" class="btn btn-danger profile-delete-btn">
+              <i class="fas fa-user-slash" aria-hidden="true"></i>
+              <span data-i18n="profile.deleteAccount.cta">Hesabı kalıcı olarak sil</span>
+            </button>
+            <p id="delete-account-status" class="form-helper" role="status" aria-live="polite"></p>
+          </div>
+          <button type="button" id="logout-btn" class="btn btn-danger profile-logout">
+            <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+            <span data-i18n="profile.logout">Çıkış Yap</span>
+          </button>
+        </section>
+
+        <section id="result-section" class="app-section">
+          <div class="result-header">
+            <button type="button" id="receipt-back-btn" class="result-back-btn" aria-label="Harcamalara dön"
+              data-i18n-aria-label="result.backToReceipts">
+              <i class="fas fa-arrow-left" aria-hidden="true"></i>
+              <span data-i18n="result.backToReceipts">Harcamalara dön</span>
+            </button>
+            <h2 data-i18n="result.title">Fiş Detayları</h2>
+          </div>
+          <p data-i18n="result.description">
+            Otomatik olarak çıkarılan verileri kontrol edin ve gerekirse düzeltin.
+          </p>
+          <form id="receipt-form">
+            <input type="hidden" id="receipt-id" name="id">
+            <input type="hidden" id="receipt-created-at" name="created_at">
+            <input type="hidden" id="fatura-numarasi" name="fatura_numarasi">
+            <input type="hidden" id="seri-sira-no" name="seri_sira_no">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="isletme_adi" data-i18n="result.fields.businessName">İşletme Adı</label>
+                <input type="text" id="isletme_adi" name="isletme_adi" required
+                  data-i18n-placeholder="result.placeholders.businessName" placeholder="İşletme Adı" />
+              </div>
+              <div class="form-group">
+                <label for="fis_numarasi" data-i18n="result.fields.receiptNumber">Fiş / Fatura No</label>
+                <input type="text" id="fis_numarasi" name="fis_numarasi" placeholder="Örn: 000123"
+                  data-i18n-placeholder="result.placeholders.receiptNumber" />
+              </div>
+              <div class="form-group">
+                <label for="tarih" data-i18n="result.fields.date">Tarih</label>
+                <input type="date" id="tarih" name="tarih" required />
+              </div>
+              <div class="form-group">
+                <label for="toplam_tutar" data-i18n-html="result.fields.total">Toplam Tutar (<span
+                    class="currency-symbol">₺</span>)</label>
+                <input type="number" id="toplam_tutar" name="toplam_tutar" step="0.01" required
+                  data-i18n-placeholder="result.placeholders.amount" placeholder="0.00" />
+              </div>
+              <div class="form-group">
+                <label for="toplam_kdv" data-i18n-html="result.fields.totalVat">Toplam KDV (<span
+                    class="currency-symbol">₺</span>)</label>
+                <input type="number" id="toplam_kdv" name="toplam_kdv" step="0.01"
+                  data-i18n-placeholder="result.placeholders.amount" placeholder="0.00" />
+              </div>
+              <div class="form-group">
+                <label for="kategori" data-i18n="result.fields.category">Kategori</label>
+                <select id="kategori" name="kategori" required></select>
+              </div>
+            </div>
+
+            <div class="items-header">
+              <h3><span data-i18n="items.title">Ürünler</span> (<span id="item-count">0</span>)</h3>
+              <button type="button" id="add-item-btn" class="btn btn-secondary btn-small">
+                <i class="fas fa-plus"></i> <span data-i18n="items.add">Ürün Ekle</span>
+              </button>
+            </div>
+            <div id="items-header-grid" class="item-headers">
+              <label data-i18n="items.columns.name">Ürün Adı</label>
+              <label data-i18n="items.columns.quantity">Miktar</label>
+              <label data-i18n="items.columns.price">Fiyat</label>
+              <label data-i18n="items.columns.vatRate">KDV %</label>
+              <label data-i18n="items.columns.vatAmount">KDV Tutarı</label>
+              <span></span> <!-- for delete button column -->
+            </div>
+            <div id="items-container">
+              <!-- Dynamic items will be inserted here -->
+            </div>
+            <div class="button-group">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> <span data-i18n="result.actions.save">Fişi Kaydet</span>
+              </button>
+              <button type="button" id="scan-another-btn" class="btn btn-secondary">
+                <i class="fas fa-plus"></i> <span data-i18n="result.actions.scanAnother">Yeni Fiş Tara</span>
+              </button>
+              <button type="button" id="delete-receipt-btn" class="btn btn-danger" hidden>
+                <i class="fas fa-trash"></i> <span data-i18n="result.actions.delete">Sil</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section id="error-section" class="app-section">
+          <h2><i class="fas fa-exclamation-triangle"></i> <span data-i18n="error.title">Bir Hata Oluştu</span></h2>
+          <p id="error-message"></p>
+          <button id="try-again-btn" class="btn btn-primary"><span data-i18n="error.tryAgain">Tekrar
+              Dene</span></button>
+        </section>
+      </div>
+      <nav class="app-nav bottom-nav" id="primary-navigation" aria-label="Ana Navigasyon">
+        <button class="nav-btn active" data-section="dashboard-section">
+          <i class="fas fa-chart-line"></i>
+          <span data-i18n="nav.home">Ana Sayfa</span>
+        </button>
+        <button class="nav-btn" data-section="receipt-list-section">
+          <i class="fas fa-receipt"></i>
+          <span data-i18n="nav.receipts">Harcamalarım</span>
+        </button>
+        <button class="nav-btn" data-section="upload-section">
+          <i class="fas fa-camera"></i>
+          <span data-i18n="nav.upload">Fiş Tara</span>
+        </button>
+        <button class="nav-btn nav-btn-plan" id="membership-nav-btn" data-section="membership-section">
+          <span class="nav-label" data-i18n="nav.membership">Üyelik</span>
+          <span class="plan-badge" id="membership-nav-label">Ücretsiz</span>
+        </button>
+        <button class="nav-btn" data-section="profile-section">
+          <i class="fas fa-user"></i>
+          <span data-i18n="nav.profile">Profil</span>
+        </button>
+      </nav>
+      <div id="notification-container" aria-live="assertive" aria-atomic="true"></div>
+    </div>
+  </main>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>

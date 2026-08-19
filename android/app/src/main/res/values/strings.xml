@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Scaninvo</string>
+    <string name="title_activity_main">Scaninvo</string>
+    <string name="package_name">com.scaninvo</string>
+    <string name="custom_url_scheme">scaninvo</string>
+    <string name="default_web_client_id">63834002021-pegs0p2pk8tf9u613hqpr5k5n2nq7p1u.apps.googleusercontent.com</string>
+    <string name="admob_app_id">ca-app-pub-1148080339435668~1663516204</string>
+</resources>

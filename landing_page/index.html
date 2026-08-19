@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="tr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <title>Scaninvo - Ultra-Premium AI Expense Management</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography,container-queries"></script>
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: "#030305",
+                        charcoal: "#0b0c15",
+                        primary: {
+                            DEFAULT: "#4f46e5", // Indigo
+                            glow: "#818cf8",
+                        },
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    backgroundImage: {
+                        'mesh-premium': 'radial-gradient(circle at 15% 50%, rgba(37, 99, 235, 0.08), transparent 40%), radial-gradient(circle at 85% 30%, rgba(79, 70, 229, 0.12), transparent 40%), radial-gradient(circle at 50% 80%, rgba(56, 189, 248, 0.05), transparent 40%)',
+                        'glass-architectural': 'linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.005) 100%)',
+                    },
+                    animation: {
+                        'float-slow': 'float 8s ease-in-out infinite',
+                        'scan': 'scan 3s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        scan: {
+                            '0%': { top: '0%', opacity: 0 },
+                            '10%': { opacity: 1 },
+                            '90%': { opacity: 1 },
+                            '100%': { top: '100%', opacity: 0 },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 10px rgba(99, 102, 241, 0.2)' },
+                            '50%': { boxShadow: '0 0 25px rgba(99, 102, 241, 0.6)' },
+                        }
+                    }
+                },
+            },
+        };
+    </script>
+    <style>
+        body {
+            background-color: #030305;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        .mesh-bg-fixed {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            background: radial-gradient(circle at 50% -20%, #1e1b4b 0%, #030305 60%);
+        }
+
+        .mesh-orb-1 {
+            position: absolute;
+            top: 10%;
+            left: 0%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(29, 78, 216, 0.07) 0%, transparent 70%);
+            filter: blur(80px);
+            animation: float-slow 10s infinite alternate;
+        }
+
+        .mesh-orb-2 {
+            position: absolute;
+            bottom: 0%;
+            right: 0%;
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.06) 0%, transparent 70%);
+            filter: blur(80px);
+            animation: float-slow 12s infinite alternate-reverse;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.015);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .text-gradient-premium {
+            background: linear-gradient(to right, #ffffff 20%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .mockup-3d {
+            transform: perspective(2000px) rotateY(-12deg) rotateX(5deg) scale(0.9);
+            box-shadow: -40px 40px 80px rgba(0, 0, 0, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .mockup-3d:hover {
+            transform: perspective(2000px) rotateY(-5deg) rotateX(2deg) scale(0.95);
+        }
+
+        .logo-cloud-item {
+            filter: grayscale(100%) opacity(0.4);
+            transition: all 0.4s ease;
+        }
+
+        .logo-cloud-item:hover {
+            filter: grayscale(0%) opacity(1);
+            text-shadow: 0 0 15px currentColor;
+        }
+
+        .laser-line {
+            background: linear-gradient(90deg, transparent, #6366f1, transparent);
+            box-shadow: 0 0 15px #6366f1;
+        }
+
+        .gradient-border-btn {
+            background: linear-gradient(to right, #4f46e5, #9333ea);
+            padding: 1px;
+            border-radius: 9999px;
+        }
+
+        .gradient-border-btn-inner {
+            background: #030305;
+            border-radius: 9999px;
+            transition: background 0.3s;
+        }
+
+        .gradient-border-btn:hover .gradient-border-btn-inner {
+            background: linear-gradient(to right, rgba(79, 70, 229, 0.1), rgba(147, 51, 234, 0.1));
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #030305;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 3px;
+        }
+    </style>
+    <script>
+        // DEEP LINKING CONFIGURATION
+        const APP_CONFIG = {
+            scheme: "scaninvo://",
+            iosStore: "https://apps.apple.com/us/app/scaninvo-ai-gider-takibi/id6758314708", // Updated with Real App Store URL
+            androidStore: "https://play.google.com/store/apps/details?id=com.scaninvo&pcampaignid=web_share", // Matches Play Store URL
+            webApp: "https://app.scaninvo.com" // Reliable App URL
+        };
+
+        /**
+         * Attempts to open the native app. 
+         * If strictly on mobile and app fails to open, redirects to Store.
+         * If on desktop, redirects to Web App.
+         */
+        function openAppOrStore() {
+            const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+            const isAndroid = /android/i.test(userAgent);
+            const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+
+            if (isAndroid) {
+                // Android: Try Intent or custom scheme
+                // Fallback is handled by browser if scheme fails, 
+                // but for better UX we often use a timeout redirection logic
+                const now = new Date().valueOf();
+                setTimeout(function () {
+                    if (new Date().valueOf() - now > 100) return;
+                    window.location = APP_CONFIG.androidStore;
+                }, 50);
+                window.location = APP_CONFIG.scheme;
+
+            } else if (isIOS) {
+                // iOS: Try custom scheme
+                const now = new Date().valueOf();
+                setTimeout(function () {
+                    if (new Date().valueOf() - now > 100) return;
+                    window.location = APP_CONFIG.iosStore;
+                }, 50);
+                window.location = APP_CONFIG.scheme;
+
+            } else {
+                // Desktop: Go to Web App Login
+                window.location = APP_CONFIG.webApp + "/login";
+            }
+        }
+
+        function openIOSStore() {
+            window.location = APP_CONFIG.iosStore;
+        }
+
+        function openAndroidStore() {
+            window.location = APP_CONFIG.androidStore;
+        }
+    </script>
+    <script src="assets/js/i18n.js"></script>
+</head>
+
+<body class="antialiased font-sans text-slate-300">
+    <div class="mesh-bg-fixed">
+        <div class="mesh-orb-1"></div>
+        <div class="mesh-orb-2"></div>
+    </div>
+    <nav class="fixed top-0 z-50 w-full border-b border-white/5 bg-[#030305]/60 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center gap-3 cursor-pointer">
+                    <div class="relative w-10 h-10 flex items-center justify-center">
+                        <img src="assets/logo.png" alt="Scaninvo Logo"
+                            class="w-full h-full object-contain drop-shadow-[0_0_15px_rgba(79,70,229,0.5)]">
+                    </div>
+                    <span class="font-bold text-lg tracking-wide text-white">Scaninvo</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-12">
+                    <a class="text-sm font-medium text-slate-400 hover:text-white transition-colors" href="#features"
+                        data-i18n="nav_features">Özellikler</a>
+                    <a class="text-sm font-medium text-slate-400 hover:text-white transition-colors" href="#ai-demo"
+                        data-i18n="nav_ai_advisor">AI
+                        Advisor</a>
+                    <a class="text-sm font-medium text-slate-400 hover:text-white transition-colors" href="#pricing"
+                        data-i18n="nav_pricing">Paketler</a>
+                </div>
+                <div class="hidden md:flex items-center gap-6">
+                    <div id="language-selector-container"></div>
+                    <a class="text-sm font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
+                        onclick="openAppOrStore()" data-i18n="nav_login">Giriş Yap</a>
+                    <a class="gradient-border-btn group" href="https://app.scaninvo.com/login" target="_blank">
+                        <div class="gradient-border-btn-inner px-6 py-2.5 flex items-center justify-center">
+                            <span class="text-sm font-medium text-white group-hover:text-indigo-200 transition-colors"
+                                data-i18n="nav_webapp">Web
+                                Uygulamasına Git</span>
+                            <span
+                                class="material-symbols-outlined text-sm ml-2 text-indigo-400 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="md:hidden flex items-center">
+                    <button class="text-white">
+                        <span class="material-symbols-outlined text-2xl">menu</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <section class="relative pt-32 pb-24 lg:pt-48 lg:pb-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col lg:flex-row items-center gap-16 lg:gap-20">
+                <div class="w-full lg:w-[45%] text-center lg:text-left z-20">
+                    <div
+                        class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-indigo-300 text-[11px] uppercase tracking-widest font-bold mb-8 backdrop-blur-md">
+                        <span class="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-pulse"></span>
+                        <span data-i18n="hero_badge">Scaninvo AI</span>
+                    </div>
+                    <h1 class="text-5xl lg:text-6xl font-bold tracking-tight mb-8 leading-[1.1] text-white"
+                        data-i18n="hero_title">
+                        Finansal Özgürlüğünüzü <br />
+                        <span
+                            class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-indigo-400 animate-gradient-x">Yapay
+                            Zeka ile Ölçeklendirin</span>
+                    </h1>
+                    <p class="text-lg text-slate-400 mb-10 leading-relaxed font-light max-w-xl mx-auto lg:mx-0"
+                        data-i18n="hero_desc">
+                        Kurumsal harcamaların yönetiminde yeni bir çağ. Fişleri saniyeler içinde analiz edin, içgörüler
+                        edinin ve finansal operasyonlarınızı otopilota alın.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
+                        <a class="flex items-center gap-3 bg-white text-black px-5 py-2.5 rounded-lg hover:bg-slate-200 transition-colors border border-transparent cursor-pointer"
+                            onclick="openIOSStore()">
+                            <i class="fab fa-apple text-2xl"></i>
+                            <div class="flex flex-col items-start leading-none">
+                                <span class="text-[10px] font-medium">Download on the</span>
+                                <span class="text-sm font-bold mt-0.5">App Store</span>
+                            </div>
+                        </a>
+                        <a class="flex items-center gap-3 bg-transparent text-white px-5 py-2.5 rounded-lg hover:bg-white/10 transition-colors border border-slate-600 cursor-pointer"
+                            onclick="openAndroidStore()">
+                            <i class="fab fa-google-play text-xl"></i>
+                            <div class="flex flex-col items-start leading-none">
+                                <span class="text-[10px] font-medium text-slate-300">GET IT ON</span>
+                                <span class="text-sm font-bold mt-0.5">Google Play</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="pt-8 border-t border-white/5">
+                        <p class="text-xs text-slate-500 mb-4 font-mono" data-i18n="hero_trust">GÜVENİLİR ALTYAPI</p>
+                        <div class="flex flex-wrap gap-6 items-center justify-center lg:justify-start opacity-70">
+                            <div class="flex items-center gap-2 grayscale hover:grayscale-0 transition-all">
+                                <i class="fab fa-google text-lg"></i> <span class="font-bold text-sm">Google
+                                    Cloud</span>
+                            </div>
+                            <div class="flex items-center gap-2 grayscale hover:grayscale-0 transition-all">
+                                <span class="material-symbols-outlined text-xl">local_fire_department</span> <span
+                                    class="font-bold text-sm">Firebase</span>
+                            </div>
+                            <div class="flex items-center gap-2 grayscale hover:grayscale-0 transition-all">
+                                <span class="material-symbols-outlined text-xl">verified_user</span> <span
+                                    class="font-bold text-sm">SSL Secure</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full lg:w-[55%] relative flex items-center justify-center perspective-container">
+                    <div class="absolute inset-0 bg-indigo-600/20 blur-[100px] rounded-full"></div>
+                    <img src="assets/screenshot_4.png" alt="App Dashboard"
+                        class="relative z-10 rounded-2xl border border-white/10 shadow-2xl transform rotate-y-[-10deg] rotate-x-[5deg] hover:rotate-0 transition-transform duration-700 w-full max-w-sm mx-auto mockup-3d">
+
+                    <!-- Floating Badge -->
+                    <div class="absolute -right-4 top-1/4 bg-[#1e293b]/90 backdrop-blur-md p-4 rounded-lg border border-slate-700 shadow-2xl animate-float-slow z-20"
+                        style="animation-delay: 1s;">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center text-green-400">
+                                <span class="material-symbols-outlined">check_circle</span>
+                            </div>
+                            <div>
+                                <div class="text-white text-sm font-bold" data-i18n="approved_badge">Onaylandı</div>
+                                <div class="text-slate-400 text-[10px]" data-i18n="auto_ai">AI tarafından otomatik</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-12 border-y border-white/5 bg-black/20">
+        <div class="max-w-7xl mx-auto px-6 overflow-hidden">
+            <p class="text-center text-xs text-slate-600 font-mono mb-8 uppercase tracking-[0.2em]">Powered by Next-Gen
+                Tech</p>
+            <div class="flex justify-center flex-wrap gap-12 md:gap-20 items-center">
+                <div class="logo-cloud-item flex items-center gap-2 text-slate-300">
+                    <i class="fab fa-google text-2xl"></i> <span class="font-bold text-lg">Google Gemini AI</span>
+                </div>
+                <div class="logo-cloud-item flex items-center gap-2 text-slate-300">
+                    <span class="material-symbols-outlined text-3xl">local_fire_department</span> <span
+                        class="font-bold text-lg">Firebase</span>
+                </div>
+                <div class="logo-cloud-item flex items-center gap-2 text-slate-300">
+                    <span class="material-symbols-outlined text-3xl">cloud</span> <span class="font-bold text-lg">Google
+                        Cloud</span>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-24 relative" id="ai-demo">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="mb-16 text-center">
+                <h2 class="text-3xl md:text-5xl font-bold text-white mb-6" data-i18n="ai_advisor_title">AI Advisor:
+                    <span class="text-indigo-400">Fişten Veriye</span>
+                </h2>
+                <p class="text-slate-400 max-w-2xl mx-auto" data-i18n="ai_advisor_desc">Kağıt fişleri milisaniyeler
+                    içinde yapılandırılmış,
+                    sorgulanabilir dijital verilere dönüştürün.</p>
+            </div>
+            <div class="relative bg-charcoal rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
+                <div class="grid grid-cols-1 md:grid-cols-2 min-h-[500px]">
+                    <div
+                        class="relative bg-[#050505] flex items-center justify-center p-12 border-b md:border-b-0 md:border-r border-white/5">
+                        <div
+                            class="absolute inset-0 bg-[radial-gradient(#1e1b4b_1px,transparent_1px)] [background-size:20px_20px] opacity-20">
+                        </div>
+                        <div
+                            class="relative w-64 bg-[#f0f0f0] text-slate-800 p-6 shadow-2xl rotate-1 transform-gpu font-mono text-xs leading-relaxed">
+                            <div
+                                class="text-center font-bold mb-4 text-base border-b border-dashed border-slate-400 pb-2">
+                                STARBUCKS</div>
+                            <div class="flex justify-between mb-1"><span>Latte Grande</span><span>45.00</span></div>
+                            <div class="flex justify-between mb-1"><span>Croissant</span><span>35.00</span></div>
+                            <div class="flex justify-between mb-4"><span>Water</span><span>10.00</span></div>
+                            <div class="border-t border-slate-400 pt-2 flex justify-between font-bold text-sm">
+                                <span>TOTAL</span><span>90.00 TL</span>
+                            </div>
+                            <div class="mt-6 text-[10px] text-center text-slate-500">24/10/2023 14:30<br />Fiş No: 0042
+                            </div>
+                            <div
+                                class="absolute left-0 right-0 h-0.5 bg-red-500 shadow-[0_0_20px_rgba(239,68,68,0.8)] z-20 animate-scan">
+                            </div>
+                            <div class="absolute left-0 right-0 h-12 bg-gradient-to-t from-red-500/20 to-transparent z-10 animate-scan"
+                                style="top: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="bg-[#0b0c15] p-8 md:p-12 flex flex-col justify-center">
+                        <div class="flex items-center gap-3 mb-6">
+                            <div class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                            <span class="text-xs font-mono text-green-400">LIVE PROCESSING...</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div
+                                class="bg-white/5 border border-white/10 rounded-lg p-4 flex justify-between items-center group hover:bg-white/10 transition-colors">
+                                <div class="flex items-center gap-4">
+                                    <span class="material-symbols-outlined text-slate-500">store</span>
+                                    <div>
+                                        <div class="text-[10px] text-slate-500 uppercase"
+                                            data-i18n="ai_marketing_merchant">Merchant</div>
+                                        <div class="text-white font-mono">Starbucks Coffee</div>
+                                    </div>
+                                </div>
+                                <span class="text-green-400 text-xs material-symbols-outlined">check</span>
+                            </div>
+                            <div
+                                class="bg-white/5 border border-white/10 rounded-lg p-4 flex justify-between items-center group hover:bg-white/10 transition-colors">
+                                <div class="flex items-center gap-4">
+                                    <span class="material-symbols-outlined text-slate-500">calendar_month</span>
+                                    <div>
+                                        <div class="text-[10px] text-slate-500 uppercase" data-i18n="ai_marketing_date">
+                                            Date</div>
+                                        <div class="text-white font-mono">2023-10-24</div>
+                                    </div>
+                                </div>
+                                <span class="text-green-400 text-xs material-symbols-outlined">check</span>
+                            </div>
+                            <div
+                                class="bg-white/5 border border-white/10 rounded-lg p-4 flex justify-between items-center group hover:bg-white/10 transition-colors">
+                                <div class="flex items-center gap-4">
+                                    <span class="material-symbols-outlined text-slate-500">payments</span>
+                                    <div>
+                                        <div class="text-[10px] text-slate-500 uppercase"
+                                            data-i18n="ai_marketing_total">Total Amount</div>
+                                        <div class="text-white font-mono font-bold">90.00 TL</div>
+                                    </div>
+                                </div>
+                                <span class="text-green-400 text-xs material-symbols-outlined">check</span>
+                            </div>
+                            <div
+                                class="bg-white/5 border border-white/10 rounded-lg p-4 flex justify-between items-center group hover:bg-white/10 transition-colors">
+                                <div class="flex items-center gap-4">
+                                    <span class="material-symbols-outlined text-slate-500">category</span>
+                                    <div>
+                                        <div class="text-[10px] text-slate-500 uppercase"
+                                            data-i18n="ai_marketing_category">Category</div>
+                                        <div class="inline-flex items-center px-2 py-0.5 rounded text-xs bg-indigo-500/20 text-indigo-300"
+                                            data-i18n="ai_marketing_food">
+                                            Yemek &amp; İçecek</div>
+                                    </div>
+                                </div>
+                                <span class="text-indigo-400 text-xs text-[10px] font-mono">AI PREDICTED</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-24" id="features">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <!-- <h2 class="text-4xl font-bold text-white mb-4">Mükemmellik İçin Tasarlandı</h2> -->
+                <!-- <p class="text-slate-400">Modern ekiplerin ihtiyaç duyduğu her şey tek platformda.</p> -->
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 md:grid-rows-2 gap-6 h-auto md:h-[600px]">
+                <div
+                    class="glass-panel col-span-1 md:col-span-2 row-span-1 rounded-3xl p-8 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-8 opacity-20 group-hover:opacity-40 transition-opacity">
+                        <span class="material-symbols-outlined text-9xl text-indigo-500">cloud_upload</span>
+                    </div>
+                    <div class="relative z-10 flex flex-col h-full justify-between">
+                        <div>
+                            <div
+                                class="w-12 h-12 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center mb-6">
+                                <span class="material-symbols-outlined text-2xl">folder_zip</span>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-2" data-i18n="feature_multi_title">Multi-Upload
+                            </h3>
+                            <p class="text-slate-400 max-w-sm" data-i18n="feature_multi_desc">Yüzlerce fişi tek seferde
+                                yükleyin. Toplu işleme
+                                motorumuz arka planda çalışırken siz kahvenizi yudumlayın.</p>
+                        </div>
+                        <div class="w-full h-1 bg-white/10 rounded-full mt-6 overflow-hidden">
+                            <div class="h-full bg-indigo-500 w-2/3"></div>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="glass-panel col-span-1 row-span-1 md:row-span-2 rounded-3xl p-8 relative overflow-hidden group border-indigo-500/20">
+                    <div
+                        class="absolute inset-0 bg-gradient-to-b from-indigo-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
+                    </div>
+                    <div
+                        class="w-12 h-12 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center mb-6">
+                        <span class="material-symbols-outlined text-2xl">admin_panel_settings</span>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4" data-i18n="feature_role_title">Role Management</h3>
+                    <p class="text-slate-400 mb-8 text-sm leading-relaxed" data-i18n="feature_role_desc">Ekip üyelerine
+                        özel yetkiler atayın.
+                        Yönetici, Muhasebeci ve Çalışan rolleri ile veri güvenliğini sağlayın.</p>
+                    <div class="space-y-3">
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5">
+                            <div class="w-8 h-8 rounded-full bg-blue-500/20"></div>
+                            <div class="flex-1 h-2 bg-slate-700 rounded w-12"></div>
+                            <span class="material-symbols-outlined text-xs text-green-400">check</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-white/5 border border-white/5 opacity-60">
+                            <div class="w-8 h-8 rounded-full bg-pink-500/20"></div>
+                            <div class="flex-1 h-2 bg-slate-700 rounded w-12"></div>
+                            <span class="material-symbols-outlined text-xs text-slate-500">lock</span>
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="glass-panel col-span-1 md:col-span-1 row-span-1 rounded-3xl p-8 group hover:-translate-y-1 transition-transform duration-300">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-green-600/20 text-green-400 flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-2xl">table_view</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2" data-i18n="feature_excel_title">Excel Export</h3>
+                    <p class="text-slate-400 text-sm" data-i18n="feature_excel_desc">Tek tıkla .XLSX veya .CSV
+                        formatında muhasebe uyumlu çıktılar
+                        alın.</p>
+                </div>
+                <div
+                    class="glass-panel col-span-1 md:col-span-1 row-span-1 rounded-3xl p-8 group hover:-translate-y-1 transition-transform duration-300">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-orange-600/20 text-orange-400 flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-2xl">hub</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2" data-i18n="feature_api_title">API Access</h3>
+                    <p class="text-slate-400 text-sm" data-i18n="feature_api_desc">ERP sistemlerinizle tam entegre
+                        çalışın. Geliştirici dostu
+                        dokümantasyon.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-24 bg-black/40 border-y border-white/5 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4" data-i18n="interface_title">Modern ve Sezgisel Arayüz
+                </h2>
+                <p class="text-slate-400" data-i18n="interface_desc">Kullanıcı dostu deneyim için tasarlandı.</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                <div
+                    class="group relative aspect-[9/19] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#0b0c15]">
+                    <img src="assets/screenshot_1.png"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        alt="Interface 1">
+                </div>
+                <div
+                    class="group relative aspect-[9/19] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#0b0c15]">
+                    <img src="assets/screenshot_2.png"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        alt="Interface 2">
+                </div>
+                <div
+                    class="group relative aspect-[9/19] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#0b0c15]">
+                    <img src="assets/screenshot_3.png"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        alt="Interface 3">
+                </div>
+                <div
+                    class="group relative aspect-[9/19] rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-[#0b0c15]">
+                    <img src="assets/screenshot_5.png"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        alt="Interface 4">
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="py-24 relative" id="pricing">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-20">
+                <span class="text-indigo-400 font-bold tracking-widest text-xs uppercase mb-4 block"
+                    data-i18n="pricing_badge">ÜYELİK
+                    MODELLERİ</span>
+                <h2 class="text-4xl lg:text-5xl font-bold text-white" data-i18n="pricing_title">Yatırımınızın Karşılığı
+                </h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+                <div class="glass-panel rounded-3xl p-10 border-slate-800">
+                    <h3 class="text-xl font-medium text-slate-400 mb-4" data-i18n="pricing_start_title">Başlangıç</h3>
+                    <div class="flex items-baseline gap-1 mb-8">
+                        <span class="text-3xl font-bold text-white" data-i18n="pricing_start_type">Bireysel</span>
+                    </div>
+                    <a class="block w-full py-3 rounded-xl border border-white/10 text-white text-center font-medium hover:bg-white/5 transition-colors"
+                        onclick="openAppOrStore()" style="cursor: pointer;" data-i18n="pricing_start_btn">Başla</a>
+                    <ul class="mt-8 space-y-4 text-sm text-slate-400">
+                        <li class="flex gap-3"><span
+                                class="text-slate-500 material-symbols-outlined text-sm">check</span> <span
+                                data-i18n="scan_limit_30">30 Fiş / Ay</span></li>
+                        <li class="flex gap-3"><span
+                                class="text-slate-500 material-symbols-outlined text-sm">check</span> <span
+                                data-i18n="basic_reporting">Temel Raporlama</span>
+                        </li>
+                    </ul>
+                </div>
+                <div
+                    class="glass-panel rounded-3xl p-10 relative border-indigo-500/30 bg-[#0c0c14]/60 backdrop-blur-xl animate-pulse-glow z-10 transform md:-translate-y-6">
+                    <div class="absolute top-0 right-0 bg-indigo-600 text-white text-[10px] font-bold px-3 py-1 rounded-bl-xl rounded-tr-2xl tracking-wider"
+                        data-i18n="popular_badge">
+                        POPÜLER</div>
+                    <h3 class="text-xl font-medium text-indigo-300 mb-4" data-i18n="pricing_corp_title">Kurumsal</h3>
+                    <div class="flex items-baseline gap-1 mb-8">
+                        <span class="text-3xl font-bold text-white" data-i18n="pricing_corp_type">Full Paket</span>
+                    </div>
+                    <a class="block w-full py-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-center font-bold shadow-lg shadow-indigo-500/25 transition-all"
+                        href="#" onclick="openAppOrStore()" data-i18n="pricing_corp_btn">Şimdi Satın Al</a>
+                    <ul class="mt-8 space-y-4 text-sm text-slate-300">
+                        <li class="flex gap-3"><span
+                                class="text-indigo-400 material-symbols-outlined text-sm">verified</span>
+                            <strong data-i18n="limited_users">Sınırsız Kullanıcı</strong>
+                        </li>
+                        <li class="flex gap-3"><span
+                                class="text-indigo-400 material-symbols-outlined text-sm">verified</span> <span
+                                data-i18n="scan_limit_10k">10,000 Fiş
+                                Tarama</span></li>
+                        <li class="flex gap-3"><span
+                                class="text-indigo-400 material-symbols-outlined text-sm">verified</span> <span
+                                data-i18n="api_export">API &amp;
+                                Excel Export</span></li>
+                        <li class="flex gap-3"><span
+                                class="text-indigo-400 material-symbols-outlined text-sm">verified</span> <span
+                                data-i18n="support_24_7">7/24 Öncelikli
+                                Destek</span></li>
+                    </ul>
+                </div>
+                <div class="glass-panel rounded-3xl p-10 border-slate-800">
+                    <h3 class="text-xl font-medium text-slate-400 mb-4" data-i18n="pricing_pro_title">Pro</h3>
+                    <div class="flex items-baseline gap-1 mb-8">
+                        <span class="text-3xl font-bold text-white" data-i18n="pricing_pro_type">Profesyonel</span>
+                    </div>
+                    <a class="block w-full py-3 rounded-xl border border-white/10 text-white text-center font-medium hover:bg-white/5 transition-colors"
+                        href="#" onclick="openAppOrStore()" data-i18n="pricing_pro_btn">Deneme Başlat</a>
+                    <ul class="mt-8 space-y-4 text-sm text-slate-400">
+                        <li class="flex gap-3"><span class="text-white material-symbols-outlined text-sm">check</span>
+                            <span data-i18n="scan_limit_1k">1,000 Fiş / Ay</span>
+                        </li>
+                        <li class="flex gap-3"><span class="text-white material-symbols-outlined text-sm">check</span>
+                            <span data-i18n="advanced_ai">Gelişmiş AI Analiz</span>
+                        </li>
+                        <li class="flex gap-3"><span class="text-white material-symbols-outlined text-sm">check</span>
+                            <span data-i18n="excel_export">Excel Dışa Aktarım</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer class="bg-[#020203] border-t border-white/5 pt-16 pb-12">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-8 mb-12">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <img src="assets/logo.png" alt="Scaninvo Logo" class="w-8 h-8 object-contain">
+                        <span class="text-2xl font-bold text-white">Scaninvo</span>
+                    </div>
+                    <p class="text-slate-500 max-w-xs text-sm" data-i18n="footer_desc">Next-generation expense
+                        management for the modern
+                        enterprise.</p>
+                </div>
+                <div class="flex gap-4">
+                    <a class="flex items-center gap-2 bg-white/5 border border-white/10 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                        href="#" onclick="openIOSStore()">
+                        <i class="fab fa-apple text-white text-xl"></i>
+                        <span class="text-xs text-slate-300 font-medium">App Store</span>
+                    </a>
+                    <a class="flex items-center gap-2 bg-white/5 border border-white/10 px-4 py-2 rounded-lg hover:bg-white/10 transition-colors"
+                        href="#" onclick="openAndroidStore()">
+                        <i class="fab fa-google-play text-white text-lg"></i>
+                        <span class="text-xs text-slate-300 font-medium">Play Store</span>
+                    </a>
+                </div>
+            </div>
+            <div
+                class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center text-xs text-slate-600">
+                <p data-i18n="footer_rights">© 2024 Scaninvo Inc. All rights reserved.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a class="hover:text-white transition-colors" href="#">Privacy</a>
+                    <a class="hover:text-white transition-colors" href="#">Terms</a>
+                    <a class="hover:text-white transition-colors" href="#">Security</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+</body>
+
+</html>

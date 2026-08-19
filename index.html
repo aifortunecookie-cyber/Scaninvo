@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta http-equiv="Cross-Origin-Opener-Policy" content="same-origin-allow-popups" />
+    <title>Scaninvo</title>
+    <link rel="icon" type="image/png" href="/assets/logo.png" />
+    <link rel="apple-touch-icon" href="/assets/logo.png" />
+    <link rel="stylesheet" href="/src/index.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <script>
+        (function loadCordovaBridge() {
+            const isCapacitorNative = typeof window !== 'undefined' && typeof window.Capacitor !== 'undefined'
+                ? window.Capacitor.isNativePlatform?.()
+                : window.location.protocol === 'capacitor:';
+
+            if (!isCapacitorNative) {
+                return;
+            }
+
+            const script = document.createElement('script');
+            script.src = 'cordova.js';
+            script.defer = true;
+            script.onerror = () => {
+                console.warn('cordova.js could not be loaded; Cordova plugins may be unavailable.');
+            };
+            document.head.appendChild(script);
+        })();
+    </script>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+</body>
+
+</html>
