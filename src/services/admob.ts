@@ -1,15 +1,27 @@
 import { AdMob, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { Capacitor } from '@capacitor/core';
 
-// Google AdMob Unit IDs
-const AD_UNITS = {
+const TEST_ADS = {
     android: {
-        interstitial: import.meta.env.VITE_ADMOB_ANDROID_INTERSTITIAL_ID || 'ca-app-pub-1148080339435668/7884749479',
-        rewarded: import.meta.env.VITE_ADMOB_ANDROID_REWARDED_ID || 'ca-app-pub-1148080339435668/1918106921',
+        interstitial: 'ca-app-pub-3940256099942544/1033173712',
+        rewarded: 'ca-app-pub-3940256099942544/5224354917',
     },
     ios: {
-        interstitial: import.meta.env.VITE_ADMOB_IOS_INTERSTITIAL_ID || 'ca-app-pub-1148080339435668/7884749479',
-        rewarded: import.meta.env.VITE_ADMOB_IOS_REWARDED_ID || 'ca-app-pub-1148080339435668/1918106921',
+        interstitial: 'ca-app-pub-3940256099942544/4411468910',
+        rewarded: 'ca-app-pub-3940256099942544/1712485313',
+    }
+};
+
+// Public production ad unit IDs. Environment variables can still override these
+// values for a different AdMob account or release channel.
+const PRODUCTION_ADS = {
+    android: {
+        interstitial: 'ca-app-pub-1148080339435668/7480695847',
+        rewarded: 'ca-app-pub-1148080339435668/9726801410',
+    },
+    ios: {
+        interstitial: 'ca-app-pub-1148080339435668/8317285313',
+        rewarded: 'ca-app-pub-1148080339435668/1918106921',
     }
 };
 
@@ -17,6 +29,8 @@ export class AdMobService {
     private static instance: AdMobService;
     private initialized = false;
     private isShowingAd = false;
+
+    private readonly isTesting = import.meta.env.DEV || import.meta.env.VITE_ADMOB_TESTING === 'true';
 
     private constructor() { }
 
@@ -45,7 +59,7 @@ export class AdMobService {
                 }
 
                 await AdMob.initialize({
-                    initializeForTesting: import.meta.env.VITE_ADMOB_TESTING === 'true',
+                    initializeForTesting: this.isTesting,
                 });
                 this.initialized = true;
                 console.log('[AdMob] Google AdMob SDK initialized successfully');
@@ -60,7 +74,20 @@ export class AdMobService {
 
     private getAdUnitId(type: 'interstitial' | 'rewarded'): string {
         const platform = Capacitor.getPlatform() === 'ios' ? 'ios' : 'android';
-        return AD_UNITS[platform][type];
+        if (this.isTesting) return TEST_ADS[platform][type];
+
+        const environmentIds = {
+            ios: {
+                interstitial: import.meta.env.VITE_ADMOB_IOS_INTERSTITIAL_ID,
+                rewarded: import.meta.env.VITE_ADMOB_IOS_REWARDED_ID,
+            },
+            android: {
+                interstitial: import.meta.env.VITE_ADMOB_ANDROID_INTERSTITIAL_ID,
+                rewarded: import.meta.env.VITE_ADMOB_ANDROID_REWARDED_ID,
+            },
+        };
+
+        return environmentIds[platform][type] || PRODUCTION_ADS[platform][type];
     }
 
     /**
