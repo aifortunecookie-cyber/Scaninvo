@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { collection, getDocs, query, where, getCountFromServer } from 'firebase/firestore';
 import { db } from '../../services/firebase';
+import { isV2Enabled } from '../../services/v2/client';
+import { V2AdminService } from '../../services/v2/admin';
 import { useAuth } from '../../contexts/AuthContext';
 import {
     BarChart,
@@ -33,6 +35,7 @@ export const AdminDashboard: React.FC = () => {
 
     const fetchData = async () => {
         try {
+            if(isV2Enabled){const [v2Stats,v2Users]=await Promise.all([V2AdminService.stats(),V2AdminService.users()]);const mapped=v2Users.map(u=>({id:u.id,profile:{email:u.email,displayName:u.display_name},membership:{tier:u.tier,status:u.status}}));setUsers(mapped);setStats({totalUsers:v2Stats.users,activeUsers:v2Stats.active_users,totalReceipts:v2Stats.receipts,premiumUsers:v2Stats.premium_users});return;}
             // Fetch Users
             const usersSnapshot = await getDocs(collection(db, 'users'));
             const usersList = usersSnapshot.docs.map(doc => ({

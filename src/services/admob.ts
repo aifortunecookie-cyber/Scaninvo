@@ -125,7 +125,7 @@ export class AdMobService {
     /**
      * Shows a rewarded ad directly via AdMob to grant +1 extra receipt scan for free users (max 10/day)
      */
-    public async showRewardedAd(tier: string = 'free'): Promise<{ success: boolean; message?: string }> {
+    public async showRewardedAd(tier: string = 'free', v2UserId?: string): Promise<{ success: boolean; message?: string }> {
         if (!this.initialized) await this.initialize();
 
         if (this.isShowingAd) {
@@ -166,7 +166,7 @@ export class AdMobService {
                     });
 
                     console.log('[AdMob] Preparing Rewarded Video Ad:', adId);
-                    await AdMob.prepareRewardVideoAd({ adId });
+                    await AdMob.prepareRewardVideoAd({ adId, ...(v2UserId ? { ssv: { userId: v2UserId } } : {}) });
                     await AdMob.showRewardVideoAd();
                 } catch (error: any) {
                     this.isShowingAd = false;

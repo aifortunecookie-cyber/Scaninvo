@@ -11,6 +11,8 @@ import { MultiUploadModal } from '../../components/receipts/MultiUploadModal';
 import { db } from '../../services/firebase';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { PullToRefresh } from '../../components/layout/PullToRefresh';
+import { isV2Enabled } from '../../services/v2/client';
+import { V2DataService } from '../../services/v2/data';
 
 type SortField = 'date' | 'amount';
 type SortOrder = 'asc' | 'desc';
@@ -55,6 +57,7 @@ export const ReceiptList: React.FC = () => {
         }
 
         const ownerEmail = invitedAccess.invitedByEmail;
+        if(isV2Enabled){let active=true;void V2DataService.listSharedReceipts(invitedAccess.folderType,invitedAccess.folderId).then(r=>{if(active)setExternalReceipts(r)}).catch(console.error);return()=>{active=false};}
         const q = query(
             collection(db, 'users', ownerEmail, 'receipts'),
             where(invitedAccess.folderType === 'customer' ? 'customerId' : 'projectId', '==', invitedAccess.folderId),

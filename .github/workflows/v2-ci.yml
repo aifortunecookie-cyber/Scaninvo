@@ -1,0 +1,56 @@
+name: Scaninvo V2 CI
+
+on:
+  push:
+    branches: [main]
+    paths: ['v2/**','src/**','package*.json','vite.config.ts','tsconfig.json','.github/workflows/v2-ci.yml']
+  pull_request:
+    paths: ['v2/**','src/**','package*.json','vite.config.ts','tsconfig.json','.github/workflows/v2-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: scaninvo
+          POSTGRES_USER: scaninvo
+          POSTGRES_PASSWORD: scaninvo-ci-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U scaninvo -d scaninvo"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            v2/api/package-lock.json
+      - name: Verify mobile client
+        run: npm ci && npm run typecheck && npm run build && npm audit --omit=dev --audit-level=high
+      - name: Verify V2 API
+        working-directory: v2/api
+        run: npm ci && npm run typecheck && npm test && npm run build && npm audit --audit-level=high
+      - name: V2 API integration smoke test
+        working-directory: v2/api
+        env:
+          DATABASE_URL: postgres://scaninvo:scaninvo-ci-password@127.0.0.1:5432/scaninvo
+          JWT_SECRET: ci-access-secret-must-be-at-least-32-characters
+          JWT_REFRESH_SECRET: ci-refresh-secret-must-be-at-least-32-characters
+          LOCAL_AUTH_ENABLED: 'true'
+          CORS_ORIGINS: http://localhost:5173
+        run: |
+          npm run migrate
+          npm start > /tmp/scaninvo-v2.log 2>&1 &
+          for i in $(seq 1 30); do curl --fail --silent http://127.0.0.1:8080/ready && break; sleep 1; done
+          npm run smoke
+      - name: Build production container
+        run: docker build -t scaninvo-v2-ci ./v2/api

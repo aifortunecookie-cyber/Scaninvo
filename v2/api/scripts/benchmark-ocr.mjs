@@ -1,0 +1,11 @@
+import { readdir,readFile } from 'node:fs/promises';
+import { basename,join } from 'node:path';
+
+const [truthDir,...candidateDirs]=process.argv.slice(2);
+if(!truthDir||!candidateDirs.length){console.error('Usage: npm run benchmark:ocr -- <ground-truth-dir> <candidate-dir>...');process.exit(2);}
+const fields=[['toplam_tutar',25],['tarih',15],['isletme_adi',15],['toplam_kdv',15],['fis_numarasi',5],['vergi_numarasi',5]];
+const normalize=value=>String(value??'').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g,' ');
+const equal=(field,a,b)=>field.includes('tutar')||field==='toplam_kdv'?Math.abs(Number(a)-Number(b))<=0.01:normalize(a)===normalize(b);
+const itemScore=(actual=[],expected=[])=>{if(!actual.length&&!expected.length)return 1;const used=new Set();let matches=0;for(const wanted of expected){const index=actual.findIndex((got,i)=>!used.has(i)&&normalize(got.urun_adi)===normalize(wanted.urun_adi)&&Math.abs(Number(got.toplam_fiyat)-Number(wanted.toplam_fiyat))<=0.01);if(index>=0){used.add(index);matches++;}}const precision=actual.length?matches/actual.length:0;const recall=expected.length?matches/expected.length:0;return precision+recall?2*precision*recall/(precision+recall):0;};
+const files=(await readdir(truthDir)).filter(file=>file.endsWith('.json'));
+for(const candidateDir of candidateDirs){let weighted=0,max=0,itemTotal=0,latencies=[],failures=0;for(const file of files){const expected=JSON.parse(await readFile(join(truthDir,file),'utf8'));let actual;try{actual=JSON.parse(await readFile(join(candidateDir,file),'utf8'));}catch{failures++;continue;}for(const [field,weight] of fields){max+=weight;if(equal(field,actual.receipt?.[field]??actual[field],expected.receipt?.[field]??expected[field]))weighted+=weight;}itemTotal+=itemScore(actual.receipt?.urunler??actual.urunler,expected.receipt?.urunler??expected.urunler)*20;max+=20;if(Number.isFinite(actual.latencyMs))latencies.push(actual.latencyMs);}latencies.sort((a,b)=>a-b);const percentile=p=>latencies[Math.min(latencies.length-1,Math.floor(latencies.length*p))]??null;console.log(JSON.stringify({candidate:basename(candidateDir),documents:files.length,failures,weightedAccuracy:max?Number(((weighted+itemTotal)/max*100).toFixed(2)):0,p50Ms:percentile(.5),p95Ms:percentile(.95)}));}

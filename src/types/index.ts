@@ -29,6 +29,7 @@ export interface Receipt {
     convertedAmount?: number;   // Kullanıcı para birimine çevrilmiş tutar
     targetCurrency?: string;    // Hangi para birimine çevrildiği (örn: TRY, USD)
     image_url?: string;
+    imageStorageKey?: string; // V2 private storage key; image_url may be a temporary blob URL
     // Corporate Filing Fields
     customerId?: string;
     projectId?: string;
@@ -202,6 +203,7 @@ export interface AdRewardQuota {
     date: string; // YYYY-MM-DD
     adsWatchedToday: number;
     extraScansEarned: number;
+    monthlyExtraScans?: number;
 }
 
 export interface UserData {
@@ -222,7 +224,7 @@ export type EnvRecord = Record<string, string | undefined>;
 export type CategoryDefinition = {
     canonical: string;
     key: string;
-    translations: Record<LanguageCode, string>;
+    translations: Record<Exclude<LanguageCode, 'auto'>, string>;
     synonyms: string[];
     icon?: string;
 };

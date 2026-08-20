@@ -13,6 +13,8 @@ import {
     PieChart, Pie, Cell, Legend
 } from 'recharts';
 import { PullToRefresh } from '../components/layout/PullToRefresh';
+import { isV2Enabled } from '../services/v2/client';
+import { V2DataService } from '../services/v2/data';
 
 const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d', '#ffc658'];
 
@@ -45,6 +47,8 @@ export const Dashboard: React.FC = () => {
             setExternalReceipts(prev => prev.length === 0 ? prev : []);
             return;
         }
+
+        if(isV2Enabled){let active=true;void V2DataService.listSharedReceipts(folderType as 'customer'|'project',folderId).then(r=>{if(active)setExternalReceipts(r)}).catch(console.error);return()=>{active=false};}
 
         // Listen to owner's receipts, filtered by folder and uploadedBy current user
         const ownerEmail = access.invitedByEmail;

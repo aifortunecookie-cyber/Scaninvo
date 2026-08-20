@@ -240,19 +240,19 @@ export const Profile: React.FC = () => {
                                     padding: '2px 8px',
                                     borderRadius: '4px'
                                 }}>
-                                    ⚠️ {t('auth.emailNotVerified', 'E-posta doğrulanmadı')}
+                                    ⚠️ {t('auth.emailNotVerified')}
                                 </span>
                                 <button
                                     onClick={async () => {
                                         try {
                                             await sendVerificationEmail();
-                                            alert(t('auth.verificationSent', 'Doğrulama bağlantısı gönderildi. Lütfen gelen kutunuzu (ve spam klasörünü) kontrol edin.'));
+                                            alert(t('auth.verificationSent'));
                                         } catch (error: any) {
                                             console.error('Resend verification error:', error);
                                             if (error.code === 'auth/too-many-requests') {
-                                                alert(t('auth.error.tooManyRequests', 'Çok fazla istek gönderildi. Lütfen biraz bekleyin.'));
+                                                alert(t('auth.error.tooManyRequests'));
                                             } else {
-                                                alert(t('auth.error.generic', 'Hata oluştu.'));
+                                                alert(t('auth.error.generic'));
                                             }
                                         }
                                     }}
@@ -266,7 +266,7 @@ export const Profile: React.FC = () => {
                                         cursor: 'pointer'
                                     }}
                                 >
-                                    {t('auth.resendVerification', 'Tekrar Gönder')}
+                                    {t('auth.resendVerification')}
                                 </button>
                             </div>
                         )}

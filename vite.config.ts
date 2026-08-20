@@ -1,11 +1,8 @@
 import path from 'path';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig } from 'vite';
 
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, '.', '');
-
-
+export default defineConfig(() => {
   const rollupInput: Record<string, string> = {
     main: path.resolve(__dirname, 'index.html'),
   };
@@ -16,14 +13,6 @@ export default defineConfig(({ mode }) => {
       host: '0.0.0.0',
     },
     plugins: [],
-    define: {
-      'process.env.API_KEY': JSON.stringify(env.VITE_GEMINI_API_KEY || env.GEMINI_API_KEY),
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.VITE_GEMINI_API_KEY || env.GEMINI_API_KEY),
-      'process.env.MEMBERSHIP_VERIFY_URL': JSON.stringify(env.VITE_MEMBERSHIP_VERIFY_URL || env.MEMBERSHIP_VERIFY_URL),
-      'process.env.ADMIN_EMAILS': JSON.stringify(env.VITE_ADMIN_EMAILS || env.ADMIN_EMAILS),
-      'process.env.PASSWORD_RESET_CONTINUE_URL': JSON.stringify(env.VITE_PASSWORD_RESET_CONTINUE_URL || env.PASSWORD_RESET_CONTINUE_URL),
-      'process.env.PASSWORD_RESET_DYNAMIC_LINK_DOMAIN': JSON.stringify(env.VITE_PASSWORD_RESET_DYNAMIC_LINK_DOMAIN || env.PASSWORD_RESET_DYNAMIC_LINK_DOMAIN)
-    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, 'src'),
@@ -31,7 +20,16 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       rollupOptions: {
-        input: rollupInput
+        input: rollupInput,
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('/firebase/') || id.includes('node_modules\\firebase\\')) return 'firebase';
+            if (id.includes('/@capacitor/') || id.includes('node_modules\\@capacitor\\')) return 'capacitor';
+            if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('/react-router')) return 'react';
+            return undefined;
+          }
+        }
       }
     }
   };

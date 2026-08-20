@@ -11,6 +11,7 @@ import { translations } from '../../locales';
 import { CATEGORY_DEFINITIONS, DEFAULT_CATEGORY } from '../../constants/categories';
 import { Receipt } from '../../types';
 import { convertCurrency } from '../../services/exchangeRate';
+import { isV2Enabled, v2Upload } from '../../services/v2/client';
 
 interface MultiUploadModalProps {
     onClose: () => void;
@@ -129,10 +130,14 @@ export const MultiUploadModal: React.FC<MultiUploadModalProps> = ({ onClose, def
 
                 // 2. Upload to Firebase Storage (Resized Image or Original PDF)
                 if (currentUser?.email) {
-                    const filePath = `users/${currentUser.email}/receipts/${new Date().getFullYear()}/${new Date().getMonth() + 1}/${Date.now()}_${fileName}`;
-                    const storageRef = ref(storage, filePath);
-                    const snapshot = await uploadBytes(storageRef, fileToUpload);
-                    storageUrl = await getDownloadURL(snapshot.ref);
+                    if (isV2Enabled) {
+                        storageUrl = (await v2Upload(fileToUpload, fileName)).key;
+                    } else {
+                        const filePath = `users/${currentUser.email}/receipts/${new Date().getFullYear()}/${new Date().getMonth() + 1}/${Date.now()}_${fileName}`;
+                        const storageRef = ref(storage, filePath);
+                        const snapshot = await uploadBytes(storageRef, fileToUpload);
+                        storageUrl = await getDownloadURL(snapshot.ref);
+                    }
                 }
 
                 const userLang = userData?.settings?.language || 'tr';
@@ -142,7 +147,7 @@ export const MultiUploadModal: React.FC<MultiUploadModalProps> = ({ onClose, def
                 const startTime = Date.now();
 
                 // 3. AI Analysis
-                const { receipt, usage } = await analyzeReceiptImage(base64Data, aiPrompt, mimeType);
+                const { receipt, usage } = await analyzeReceiptImage(base64Data, aiPrompt, mimeType,{customerId:defaultCustomerId,projectId:defaultProjectId,imageKey:isV2Enabled?storageUrl:undefined});
 
                 // Kategori normalizasyonu
                 // Kategori normalizasyonu

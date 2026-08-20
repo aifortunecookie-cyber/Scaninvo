@@ -20,6 +20,8 @@ type SortOrder = 'asc' | 'desc';
 
 import { collection, getDocs } from 'firebase/firestore';
 import { useAuth } from '../../../contexts/AuthContext';
+import { isV2Enabled } from '../../../services/v2/client';
+import { V2AdminService } from '../../../services/v2/admin';
 
 export const UserManagement: React.FC = () => {
     const { resetPassword } = useAuth();
@@ -37,6 +39,7 @@ export const UserManagement: React.FC = () => {
     const fetchUsers = async () => {
         setLoading(true);
         try {
+            if(isV2Enabled){const rows=await V2AdminService.users();setUsers(rows.map(u=>({id:u.id,profile:{email:u.email,displayName:u.display_name,lastLoginAt:u.created_at,providerIds:[]},membership:{tier:u.tier,status:u.status},lastUpdated:u.created_at})));return;}
             const querySnapshot = await getDocs(collection(db, 'users'));
             const userList: AdminUserRecord[] = [];
             querySnapshot.forEach((doc) => {
@@ -111,6 +114,7 @@ export const UserManagement: React.FC = () => {
         if (!editingUser) return;
 
         try {
+            if(isV2Enabled){await V2AdminService.updateMembership(editingUser.id,editingUser.membership);setEditingUser(null);await fetchUsers();alert('Kullanıcı güncellendi');return;}
             await updateDoc(doc(db, 'users', editingUser.id), {
                 membership: editingUser.membership
             });

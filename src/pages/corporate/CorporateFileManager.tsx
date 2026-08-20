@@ -15,6 +15,8 @@ import { PullToRefresh } from '../../components/layout/PullToRefresh';
 
 import { FolderMemberService } from '../../services/folderMember';
 import { useAuth } from '../../contexts/AuthContext';
+import { isV2Enabled } from '../../services/v2/client';
+import { V2DataService } from '../../services/v2/data';
 
 export const CorporateFileManager: React.FC = () => {
     const {
@@ -28,7 +30,8 @@ export const CorporateFileManager: React.FC = () => {
         addAnalysis,
         checkAiQuota,
         updateCustomer,
-        updateProject
+        updateProject,
+        refreshUserData
     } = useUserData();
     const { t, language } = useTranslation();
     const { currentUser } = useAuth();
@@ -83,6 +86,8 @@ export const CorporateFileManager: React.FC = () => {
             setExternalReceipts([]);
             return;
         }
+
+        if(isV2Enabled){let active=true;void V2DataService.listSharedReceipts(selectedFolder.type,selectedFolder.id).then(r=>{if(active)setExternalReceipts(r)}).catch(console.error);return()=>{active=false};}
 
         // It is an invited folder, listen to owner's receipts
         const ownerEmail = access.invitedByEmail;
@@ -293,7 +298,7 @@ export const CorporateFileManager: React.FC = () => {
 
         setAnalyzing(true);
         try {
-            const result = await analyzeExpenses(filteredReceipts, `Lütfen bu ${selectedFolder?.type === 'project' ? 'proje' : 'müşteri'} (${selectedFolder?.name}) için harcamaları analiz et.`);
+            const result = await analyzeExpenses(filteredReceipts, `Lütfen bu ${selectedFolder?.type === 'project' ? 'proje' : 'müşteri'} (${selectedFolder?.name}) için harcamaları analiz et.`, language, {type:selectedFolder?.type||'customer',targetId:selectedFolder?.id});
             // analysisResultData is used if needed, but we rely on fetching later
             const analysisResultData = result.analysis;
 
@@ -320,13 +325,18 @@ export const CorporateFileManager: React.FC = () => {
         }
     };
 
-    const handleRemoveMember = async (memberUid: string) => {
+    const handleRemoveMember = async (memberUid: string | undefined, memberEmail: string) => {
         if (!selectedFolder || !window.confirm(t('corporate.members.removeConfirm'))) return;
 
         const folderId = selectedFolder.id;
         const isCustomer = selectedFolder.type === 'customer';
 
         try {
+            if (isV2Enabled) {
+                await FolderMemberService.removeMember(memberEmail, folderId, selectedFolder.type);
+                await refreshUserData();
+                return;
+            }
             if (isCustomer) {
                 const customer = userData?.customers?.find(c => c.id === folderId);
                 if (customer && customer.members) {
@@ -350,6 +360,7 @@ export const CorporateFileManager: React.FC = () => {
         if (!selectedFolder || !currentUser?.email) return;
         try {
             await FolderMemberService.updateMemberRole(memberEmail, selectedFolder.id, selectedFolder.type, currentUser.email, newRole);
+            if (isV2Enabled) await refreshUserData();
         } catch (error) {
             console.error('Error updating member role:', error);
             alert(t('error.generic'));
@@ -940,7 +951,7 @@ export const CorporateFileManager: React.FC = () => {
                                                         </select>
                                                     </span>
                                                     <button
-                                                        onClick={() => member.uid && handleRemoveMember(member.uid)}
+                                                        onClick={() => handleRemoveMember(member.uid, member.email)}
                                                         title={t('corporate.members.remove')}
                                                         style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'red' }}
                                                     >

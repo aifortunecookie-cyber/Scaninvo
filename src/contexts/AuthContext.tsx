@@ -21,6 +21,7 @@ import { auth, db } from '../services/firebase';
 import { Capacitor } from '@capacitor/core';
 import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth';
 import { SignInWithApple, SignInWithAppleOptions, SignInWithAppleResponse } from '@capacitor-community/apple-sign-in';
+import { clearV2Session, isV2Enabled, v2Request } from '../services/v2/client';
 
 interface AuthContextType {
     currentUser: User | null;
@@ -65,6 +66,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }, []);
 
     const logout = async () => {
+        clearV2Session();
         await signOut(auth);
     };
 
@@ -284,6 +286,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
 
             if (email) {
+                if(isV2Enabled){await v2Request('/v2/account',{method:'DELETE',body:JSON.stringify({firebaseIdToken:await currentUser.getIdToken(true)})});clearV2Session();}
                 // 1. Delete Subcollections (Manual recursive delete)
                 const subcollections = ['receipts', 'customers', 'projects', 'analyses'];
 

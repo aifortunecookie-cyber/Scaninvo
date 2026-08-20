@@ -14,6 +14,7 @@ import { storage } from '../../services/firebase';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { convertCurrency } from '../../services/exchangeRate';
 import { MatrixRain } from '../../components/animations/MatrixRain';
+import { isV2Enabled, v2Upload } from '../../services/v2/client';
 
 interface ScanDestination {
     type: 'personal' | 'invited';
@@ -217,14 +218,20 @@ export const CameraView: React.FC = () => {
 
                 const ext = mimeType.split('/')[1] || 'jpg';
                 const fileName = `camera_${Date.now()}.${ext}`;
-                const filePath = `users/${userData.profile.email}/receipts/${new Date().getFullYear()}/${new Date().getMonth() + 1}/${fileName}`;
-
-                const storageRef = ref(storage, filePath);
-                const snapshot = await uploadBytes(storageRef, blob);
-                storageUrl = await getDownloadURL(snapshot.ref);
+                if (isV2Enabled) {
+                    storageUrl = (await v2Upload(blob, fileName)).key;
+                } else {
+                    const filePath = `users/${userData.profile.email}/receipts/${new Date().getFullYear()}/${new Date().getMonth() + 1}/${fileName}`;
+                    const storageRef = ref(storage, filePath);
+                    const snapshot = await uploadBytes(storageRef, blob);
+                    storageUrl = await getDownloadURL(snapshot.ref);
+                }
             }
 
-            const { receipt, usage } = await analyzeReceiptImage(base64Image, aiPrompt, mimeType);
+            const destination=selectedDestination.type==='invited'&&selectedDestination.folderId
+                ? (selectedDestination.folderType==='customer'?{customerId:selectedDestination.folderId}:{projectId:selectedDestination.folderId})
+                : undefined;
+            const { receipt, usage } = await analyzeReceiptImage(base64Image, aiPrompt, mimeType,{...destination,imageKey:isV2Enabled?storageUrl:undefined});
 
             // Kategori normalizasyonu
             // Kategori normalizasyonu

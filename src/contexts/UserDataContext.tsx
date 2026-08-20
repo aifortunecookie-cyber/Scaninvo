@@ -5,6 +5,9 @@ import { getFunctions, httpsCallable } from 'firebase/functions';
 import { useAuth } from './AuthContext';
 import { UserData, Receipt, AppSettings, UserProfile, MembershipInfo, Customer, Project, Analysis } from '../types';
 import { AdMobService } from '../services/admob';
+import { isV2Enabled } from '../services/v2/client';
+import { V2DataService } from '../services/v2/data';
+import { consumePendingV2AnalysisId } from '../services/ai';
 
 interface UserDataContextType {
     userData: UserData | null;
@@ -127,6 +130,30 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             setAnalyses([]);
             setLoading(false);
             return;
+        }
+
+        if (isV2Enabled) {
+            let active = true;
+            setLoading(true);
+            void Promise.all([
+                V2DataService.bootstrap(),
+                V2DataService.listReceipts(),
+                V2DataService.listCustomers(),
+                V2DataService.listProjects(),
+                V2DataService.listAnalyses()
+            ]).then(([bootstrap, v2Receipts, v2Customers, v2Projects, v2Analyses]) => {
+                if (!active) return;
+                setUserDoc(bootstrap as any);
+                setReceipts(v2Receipts);
+                setCustomers(v2Customers);
+                setProjects(v2Projects);
+                setAnalyses(v2Analyses);
+                void V2DataService.syncMembership().then(synced=>{
+                    if(active&&synced.synced&&synced.membership)setUserDoc(previous=>previous?{...previous,membership:synced.membership}:previous);
+                }).catch(error=>console.warn('[V2] membership sync failed:',error));
+            }).catch((error) => console.error('[V2] bootstrap failed:', error))
+              .finally(() => { if (active) setLoading(false); });
+            return () => { active = false; };
         }
 
         const userRef = doc(db, 'users', currentUser.email || currentUser.uid);
@@ -317,6 +344,14 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         // Since we are using real-time listeners, manual refresh is mostly redundant for subcollections,
         // but can force re-fetch of the main document.
         if (!currentUser?.email) return;
+        if (isV2Enabled) {
+            const [bootstrap, v2Receipts, v2Customers, v2Projects, v2Analyses] = await Promise.all([
+                V2DataService.bootstrap(), V2DataService.listReceipts(),
+                V2DataService.listCustomers(), V2DataService.listProjects(), V2DataService.listAnalyses()
+            ]);
+            setUserDoc(bootstrap as any); setReceipts(v2Receipts); setCustomers(v2Customers); setProjects(v2Projects); setAnalyses(v2Analyses);
+            return;
+        }
         const userRef = doc(db, 'users', currentUser.email);
         const docSnap = await getDoc(userRef);
         if (docSnap.exists()) {
@@ -350,12 +385,12 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         const startOfMonthTimestamp = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
 
         const dailyCount = receipts.filter(r => {
-            const time = new Date(r.createdAt || r.date || 0).getTime();
+            const time = new Date(r.createdAt || r.tarih || 0).getTime();
             return time >= startOfDayTimestamp;
         }).length;
 
         const monthlyCount = receipts.filter(r => {
-            const time = new Date(r.createdAt || r.date || 0).getTime();
+            const time = new Date(r.createdAt || r.tarih || 0).getTime();
             return time >= startOfMonthTimestamp;
         }).length;
 
@@ -380,10 +415,11 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                         : 'Bugün için maksimum reklam izleme ve tarama hakkınıza (11 fiş) ulaştınız. Sınırsız tarama için Premium plana geçebilirsiniz.'
                 };
             }
-            if (monthlyCount >= 30 + (extraAllowedToday * 30)) {
+            const monthlyExtra = isV2Enabled ? (adReward.monthlyExtraScans || 0) : (extraAllowedToday * 30);
+            if (monthlyCount >= 30 + monthlyExtra) {
                 return { allowed: false, message: 'Ücretsiz üyelikte aylık fiş tarama hakkınız dolmuştur.' };
             }
-        } else if (tier.includes('premium')) {
+        } else if (tier.includes('premium') || tier.includes('personal')) {
             if (monthlyCount >= 1000) return { allowed: false, message: 'Aylık 1000 fiş tarama sınırına ulaştınız.' };
         } else if (tier.includes('corporate')) {
             if (monthlyCount >= 10000) return { allowed: false, message: 'Aylık 10000 fiş tarama sınırına ulaştınız.' };
@@ -406,13 +442,32 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }
 
         try {
-            const adResult = await AdMobService.getInstance().showRewardedAd(userData?.membership?.tier || 'free');
+            const adResult = await AdMobService.getInstance().showRewardedAd(userData?.membership?.tier || 'free',isV2Enabled?userData?.profile?.uid:undefined);
 
             if (!adResult.success) {
                 return {
                     success: false,
                     message: adResult.message || 'Reklam tamamlanamadı veya kapatıldı.'
                 };
+            }
+
+            if (isV2Enabled) {
+                if(import.meta.env.VITE_ADMOB_SSV_ENABLED==='true'){
+                    for(let attempt=0;attempt<10;attempt++){
+                        await new Promise(resolve=>setTimeout(resolve,1000));
+                        const refreshed=await V2DataService.bootstrap();
+                        if((refreshed.adRewardQuota?.extraScansEarned||0)>(currentAdReward.extraScansEarned||0)){
+                            setUserDoc(prev=>prev?{...prev,adRewardQuota:refreshed.adRewardQuota}:null);
+                            return {success:true,message:'Tebrikler! +1 Fiş tarama hakkı kazandınız.'};
+                        }
+                    }
+                    return {success:false,message:'Reklam doğrulaması gecikti. Hakkınız doğrulama tamamlandığında otomatik eklenecek.'};
+                }
+                const reward = await V2DataService.claimAdReward(crypto.randomUUID());
+                const updatedAdReward = { date: todayStr, adsWatchedToday: reward.ads_watched, extraScansEarned: reward.extra_scans,
+                    monthlyExtraScans:(currentAdReward.monthlyExtraScans||0)+1 };
+                setUserDoc(prev => prev ? { ...prev, adRewardQuota: updatedAdReward } : null);
+                return { success: true, message: `Tebrikler! +1 Fiş tarama hakkı kazandınız. (Bugün izlenen: ${reward.ads_watched}/10)` };
             }
 
             const updatedAdReward = {
@@ -450,6 +505,11 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const addReceipt = async (receipt: Receipt) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) {
+            const created = await V2DataService.addReceipt(receipt);
+            setReceipts(prev => [created, ...prev.filter(item => item.id !== created.id)]);
+            return;
+        }
 
         // First, determine if this is for an invited folder (affects quota check)
         let isForInvitedFolder = false;
@@ -523,6 +583,11 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const updateSettings = async (settings: Partial<AppSettings>) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) {
+            await V2DataService.updateSettings(settings);
+            setUserDoc(prev => prev ? { ...prev, settings: { ...prev.settings, ...settings } } : null);
+            return;
+        }
         const userRef = doc(db, 'users', currentUser.email);
         const updates: any = {};
         Object.keys(settings).forEach(key => {
@@ -533,6 +598,11 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const updateProfile = async (profile: Partial<UserProfile>) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) {
+            await V2DataService.updateProfile(profile as any);
+            setUserDoc(prev => prev ? { ...prev, profile: { ...prev.profile, ...profile } } : null);
+            return;
+        }
         const userRef = doc(db, 'users', currentUser.email);
         const updates: any = {};
         Object.keys(profile).forEach(key => {
@@ -543,6 +613,11 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const deleteReceipt = async (receiptId: string) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) {
+            await V2DataService.deleteReceipt(receiptId);
+            setReceipts(prev => prev.filter(receipt => receipt.id !== receiptId));
+            return;
+        }
         try {
             await deleteDoc(doc(db, 'users', currentUser.email, 'receipts', receiptId));
         } catch (error) {
@@ -552,6 +627,11 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const updateReceipt = async (updatedReceipt: Receipt) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) {
+            const saved = await V2DataService.updateReceipt(updatedReceipt);
+            setReceipts(prev => prev.map(receipt => receipt.id === saved.id ? saved : receipt));
+            return;
+        }
         try {
             const receiptRef = doc(db, 'users', currentUser.email, 'receipts', updatedReceipt.id);
             await updateDoc(receiptRef, { ...updatedReceipt });
@@ -562,17 +642,28 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const updateBudget = async (budget: number) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) {
+            await V2DataService.updateSettings({ monthlyBudget: budget });
+            setUserDoc(prev => prev ? { ...prev, monthlyBudget: budget } : null);
+            return;
+        }
         const userRef = doc(db, 'users', currentUser.email);
         await updateDoc(userRef, { monthlyBudget: budget });
     };
 
     const updateMembership = async (membership: MembershipInfo) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) {
+            const synced = await V2DataService.syncMembership();
+            setUserDoc(prev => prev ? { ...prev, membership: synced.membership || membership } : null);
+            return;
+        }
         const userRef = doc(db, 'users', currentUser.email);
         await updateDoc(userRef, { membership });
     };
 
     const logSystemEvent = async (type: string, details: any) => {
+        if (isV2Enabled) return;
         const { collection, addDoc } = await import('firebase/firestore');
         try {
             await addDoc(collection(db, 'system_logs'), {
@@ -597,6 +688,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const addCustomer = async (customerData: Omit<Customer, 'id' | 'createdAt'>) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) { const customer = await V2DataService.addCustomer(customerData); setCustomers(prev => [...prev, customer]); return; }
         const slug = generateSlug(customerData.name);
         const newId = `cust_${slug}_${Math.random().toString(36).substr(2, 4)}`;
         const newCustomer: Customer = {
@@ -609,16 +701,19 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const updateCustomer = async (customer: Customer) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) { const saved = await V2DataService.updateCustomer(customer); setCustomers(prev => prev.map(item => item.id === saved.id ? saved : item)); return; }
         await updateDoc(doc(db, 'users', currentUser.email, 'customers', customer.id), { ...customer });
     };
 
     const deleteCustomer = async (customerId: string) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) { await V2DataService.deleteCustomer(customerId); setCustomers(prev => prev.filter(item => item.id !== customerId)); return; }
         await deleteDoc(doc(db, 'users', currentUser.email, 'customers', customerId));
     };
 
     const addProject = async (projectData: Omit<Project, 'id' | 'createdAt'>) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) { const project = await V2DataService.addProject(projectData); setProjects(prev => [...prev, project]); return; }
         const slug = generateSlug(projectData.name);
         const newId = `proj_${slug}_${Math.random().toString(36).substr(2, 4)}`;
         const newProject: Project = {
@@ -631,11 +726,13 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const updateProject = async (project: Project) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) { const saved = await V2DataService.updateProject(project); setProjects(prev => prev.map(item => item.id === saved.id ? saved : item)); return; }
         await updateDoc(doc(db, 'users', currentUser.email, 'projects', project.id), { ...project });
     };
 
     const deleteProject = async (projectId: string) => {
         if (!currentUser?.email) return;
+        if (isV2Enabled) { await V2DataService.deleteProject(projectId); setProjects(prev => prev.filter(item => item.id !== projectId)); return; }
         await deleteDoc(doc(db, 'users', currentUser.email, 'projects', projectId));
     };
 
@@ -650,12 +747,13 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         let used = 0;
         let canAnalyzeThisEntity = true;
 
-        if (tier.includes('premium')) {
+        if (tier.includes('premium') || tier.includes('personal')) {
             limit = 1; // Updated to 1 per user request
             used = usage.personalAnalysesUsed;
         } else if (tier.includes('corporate')) {
             const usedEntitiesCount = Object.keys(usage.corporateAnalysesUsed).length;
-            const isEntityAlreadyUsed = targetId ? (usage.corporateAnalysesUsed[targetId] || 0) > 0 : false;
+            const quotaKey = targetId || '__general__';
+            const isEntityAlreadyUsed = (usage.corporateAnalysesUsed[quotaKey] || 0) > 0;
 
             limit = 50;
             used = usedEntitiesCount;
@@ -700,6 +798,14 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     const addAnalysis = async (analysisData: Omit<Analysis, 'id' | 'timestamp'>): Promise<string> => {
         if (!currentUser?.email) throw new Error('User not authenticated');
+
+        if (isV2Enabled) {
+            const id=consumePendingV2AnalysisId(analysisData.type,analysisData.targetId,analysisData.receiptIds);
+            if(!id) throw new Error('V2 analiz kaydı bulunamadı.');
+            const [latestAnalyses,bootstrap]=await Promise.all([V2DataService.listAnalyses(),V2DataService.bootstrap()]);
+            setAnalyses(latestAnalyses);setUserDoc(previous=>previous?{...previous,...bootstrap}:bootstrap as any);
+            return id;
+        }
 
         const quota = checkAiQuota(analysisData.type, analysisData.targetId);
         if (!quota.allowed) {

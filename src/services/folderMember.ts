@@ -2,6 +2,8 @@ import { doc, getDoc, setDoc, updateDoc, arrayUnion } from 'firebase/firestore';
 import { db } from './firebase';
 import { FolderAccess } from '../types';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { isV2Enabled } from './v2/client';
+import { V2DataService } from './v2/data';
 
 const USERS_COLLECTION = 'users';
 
@@ -21,6 +23,7 @@ export const FolderMemberService = {
         language: string = 'tr',
         role: 'viewer' | 'uploader' | 'admin' = 'uploader'
     ): Promise<void> => {
+        if(isV2Enabled){await V2DataService.inviteFolderMember(folderType,folderId,email,role,inviterName || invitedByEmail,language);return;}
         const userDocRef = doc(db, USERS_COLLECTION, email);
         const userDoc = await getDoc(userDocRef);
 
@@ -136,7 +139,8 @@ export const FolderMemberService = {
     /**
      * Remove member from folder
      */
-    removeMember: async (email: string, folderId: string): Promise<void> => {
+    removeMember: async (email: string, folderId: string, folderType?: 'customer' | 'project'): Promise<void> => {
+        if(isV2Enabled){if(!folderType)throw new Error('V2 klasör türü gerekli.');await V2DataService.removeFolderMember(folderType,folderId,email);return;}
         const userDocRef = doc(db, USERS_COLLECTION, email);
         const userDoc = await getDoc(userDocRef);
 
@@ -158,6 +162,7 @@ export const FolderMemberService = {
      * Update member role in folder
      */
     updateMemberRole: async (email: string, folderId: string, folderType: 'customer' | 'project', ownerEmail: string, newRole: 'viewer' | 'uploader' | 'admin'): Promise<void> => {
+        if(isV2Enabled){await V2DataService.updateFolderMemberRole(folderType,folderId,email,newRole);return;}
         // 1. Update in member's profile
         const userDocRef = doc(db, USERS_COLLECTION, email);
         const userDoc = await getDoc(userDocRef);

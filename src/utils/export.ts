@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+import { strToU8, zipSync } from 'fflate';
 import { Receipt } from '../types';
 import { CATEGORY_DEFINITIONS } from '../constants/categories';
 
@@ -10,6 +10,28 @@ interface ExportOptions {
     language?: 'tr' | 'en' | 'de';
     currency?: string;
     t?: (key: string) => string;
+}
+
+const xmlEscape = (value: unknown) => String(value ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[character]!));
+const columnName = (index: number) => { let name=''; for(let value=index+1;value;value=Math.floor((value-1)/26))name=String.fromCharCode(65+(value-1)%26)+name;return name; };
+
+export function createWorkbook(rows: Array<Array<string|number>>, sheetName: string): Uint8Array {
+    const rowXml=rows.map((row,rowIndex)=>`<row r="${rowIndex+1}">${row.map((value,columnIndex)=>{
+        const reference=`${columnName(columnIndex)}${rowIndex+1}`;
+        return typeof value==='number'&&Number.isFinite(value)
+            ? `<c r="${reference}"${rowIndex===0?' s="1"':''}><v>${value}</v></c>`
+            : `<c r="${reference}" t="inlineStr"${rowIndex===0?' s="1"':''}><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
+    }).join('')}</row>`).join('');
+    const width=rows[0]?.length??1;
+    const files:Record<string,Uint8Array>={
+        '[Content_Types].xml':strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'),
+        '_rels/.rels':strToU8('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
+        'xl/workbook.xml':strToU8(`<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEscape(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`),
+        'xl/_rels/workbook.xml.rels':strToU8('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'),
+        'xl/styles.xml':strToU8('<?xml version="1.0" encoding="UTF-8"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'),
+        'xl/worksheets/sheet1.xml':strToU8(`<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="${width}" width="18" customWidth="1"/></cols><sheetData>${rowXml}</sheetData></worksheet>`)
+    };
+    return zipSync(files,{level:6});
 }
 
 export const exportReceiptsToExcel = async (
@@ -113,21 +135,21 @@ export const exportReceiptsToExcel = async (
         return row;
     });
 
-    // Create worksheet
-    const ws = XLSX.utils.json_to_sheet(data);
-
-    // Create workbook
-    const wb = XLSX.utils.book_new();
     const sheetName = translate('export.sheetName');
-    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+    const headers = data.length ? Object.keys(data[0]) : [];
+    const workbook = createWorkbook([headers,...data.map(row=>headers.map(header=>row[header] as string|number))],sheetName.replace(/[\\/*?:[\]]/g,' ').slice(0,31));
 
     // Generate filename based on language
     const filename = `${translate('export.filename')}.xlsx`;
 
     if (Capacitor.isNativePlatform()) {
         try {
-            // Write to base64 string
-            const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+            const bytes = workbook;
+            let binary = '';
+            for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+                binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+            }
+            const wbout = btoa(binary);
 
             // Write file to Cache directory
             const saveResult = await Filesystem.writeFile({
@@ -151,7 +173,12 @@ export const exportReceiptsToExcel = async (
             alert("Export failed: " + (e as any).message);
         }
     } else {
-        // Generate Excel file and trigger download (Browser)
-        XLSX.writeFile(wb, filename);
+        const buffer = workbook.buffer.slice(workbook.byteOffset,workbook.byteOffset+workbook.byteLength) as ArrayBuffer;
+        const url = URL.createObjectURL(new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(url);
     }
 };

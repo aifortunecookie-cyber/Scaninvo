@@ -1,31 +1,35 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/layout/Layout';
-import { Login } from './pages/auth/Login';
-import { Register } from './pages/auth/Register';
-import { ForgotPassword } from './pages/auth/ForgotPassword';
-import { AdminLayout } from './pages/admin/AdminLayout';
-import { AdminDashboard } from './pages/admin/AdminDashboard';
-import { ReceiptManagement } from './pages/admin/views/ReceiptManagement';
-import { UserManagement } from './pages/admin/views/UserManagement';
-import { SystemLogs } from './pages/admin/views/SystemLogs';
 import { AuthGuard } from './components/auth/AuthGuard';
 import { AdminGuard } from './components/auth/AdminGuard';
-import { Dashboard } from './pages/Dashboard';
-import { ReceiptList } from './pages/receipts/ReceiptList';
-import { Reports } from './pages/dashboard/Reports';
-import { CameraView } from './pages/scan/CameraView';
-import { Profile } from './pages/profile/Profile';
-import { Settings } from './pages/settings/Settings';
-import { Membership } from './pages/membership/Membership';
-import { PrivacyPolicy } from './pages/legal/PrivacyPolicy';
-import { DataDeletion } from './pages/legal/DataDeletion';
-import { Terms } from './pages/legal/Terms';
-import { OrganizationSettings } from './pages/corporate/OrganizationSettings';
+
+const Login = lazy(() => import('./pages/auth/Login').then(m => ({ default: m.Login })));
+const Register = lazy(() => import('./pages/auth/Register').then(m => ({ default: m.Register })));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword').then(m => ({ default: m.ForgotPassword })));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout').then(m => ({ default: m.AdminLayout })));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
+const ReceiptManagement = lazy(() => import('./pages/admin/views/ReceiptManagement').then(m => ({ default: m.ReceiptManagement })));
+const UserManagement = lazy(() => import('./pages/admin/views/UserManagement').then(m => ({ default: m.UserManagement })));
+const SystemLogs = lazy(() => import('./pages/admin/views/SystemLogs').then(m => ({ default: m.SystemLogs })));
+const Dashboard = lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
+const ReceiptList = lazy(() => import('./pages/receipts/ReceiptList').then(m => ({ default: m.ReceiptList })));
+const Reports = lazy(() => import('./pages/dashboard/Reports').then(m => ({ default: m.Reports })));
+const CameraView = lazy(() => import('./pages/scan/CameraView').then(m => ({ default: m.CameraView })));
+const Profile = lazy(() => import('./pages/profile/Profile').then(m => ({ default: m.Profile })));
+const Settings = lazy(() => import('./pages/settings/Settings').then(m => ({ default: m.Settings })));
+const Membership = lazy(() => import('./pages/membership/Membership').then(m => ({ default: m.Membership })));
+const PrivacyPolicy = lazy(() => import('./pages/legal/PrivacyPolicy').then(m => ({ default: m.PrivacyPolicy })));
+const DataDeletion = lazy(() => import('./pages/legal/DataDeletion').then(m => ({ default: m.DataDeletion })));
+const Terms = lazy(() => import('./pages/legal/Terms').then(m => ({ default: m.Terms })));
+const OrganizationSettings = lazy(() => import('./pages/corporate/OrganizationSettings').then(m => ({ default: m.OrganizationSettings })));
+
+const RouteLoader = () => <div className="page-loading" role="status" aria-live="polite">Yükleniyor…</div>;
 
 export const App: React.FC = () => {
     return (
         <BrowserRouter>
+          <Suspense fallback={<RouteLoader />}>
             <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
@@ -61,6 +65,7 @@ export const App: React.FC = () => {
                     <Route path="*" element={<Navigate to="/" replace />} />
                 </Route>
             </Routes>
+          </Suspense>
         </BrowserRouter>
     );
 };

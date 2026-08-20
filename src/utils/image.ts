@@ -1,5 +1,3 @@
-import heic2any from 'heic2any';
-
 /**
  * Resizes an image to a maximum width or height to optimize for AI processing
  * @param file The original image file
@@ -12,6 +10,8 @@ export async function resizeImageForAi(file: File, maxWidth = 720, maxHeight = 1
     let imageFile = file;
     if (file.type === 'image/heic' || file.type === 'image/heif' || file.name.toLowerCase().endsWith('.heic') || file.name.toLowerCase().endsWith('.heif')) {
         try {
+            // HEIC dönüştürücü yaklaşık 1,3 MB'tır; yalnızca gerçekten gerektiğinde indir.
+            const { default: heic2any } = await import('heic2any');
             const convertedBlob = await heic2any({
                 blob: file,
                 toType: 'image/jpeg',

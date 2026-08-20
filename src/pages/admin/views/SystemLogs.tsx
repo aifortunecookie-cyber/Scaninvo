@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { collection, getDocs, query, orderBy, limit } from 'firebase/firestore';
 import { db } from '../../../services/firebase';
+import { isV2Enabled } from '../../../services/v2/client';
+import { V2AdminService } from '../../../services/v2/admin';
 
 interface SystemLog {
     id: string;
@@ -21,6 +23,7 @@ export const SystemLogs: React.FC = () => {
 
     const fetchLogs = async () => {
         try {
+            if(isV2Enabled){const rows=await V2AdminService.logs();setLogs(rows.map(r=>({id:String(r.id),eventType:r.event_type,userId:r.actor_id,timestamp:r.created_at,details:r.details})));return;}
             // Assumes 'system_logs' collection exists
             const q = query(collection(db, 'system_logs'), orderBy('timestamp', 'desc'), limit(50));
             const snapshot = await getDocs(q);

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "typecheck": "tsc --noEmit --pretty false",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -20,7 +21,6 @@
     "@capacitor/ios": "^7.4.3",
     "@capacitor/share": "^7.0.2",
     "@codetrix-studio/capacitor-google-auth": "^3.4.0-rc.4",
-    "@google/genai": "latest",
     "@revenuecat/purchases-capacitor": "^11.2.15",
     "clsx": "^2.1.1",
     "cordova-plugin-buildinfo": "^4.0.0",
@@ -29,6 +29,7 @@
     "cordova-plugin-inappbrowser": "^6.0.0",
     "cordova-universal-links-plugin": "^1.2.1",
     "dompurify": "^3.3.1",
+    "fflate": "^0.8.3",
     "firebase": "^12.4.0",
     "heic2any": "^0.0.4",
     "lucide-react": "^0.562.0",
@@ -37,8 +38,7 @@
     "react-is": "^19.2.8",
     "react-router-dom": "^7.9.6",
     "recharts": "^3.5.0",
-    "tailwind-merge": "^3.4.0",
-    "xlsx": "^0.18.5"
+    "tailwind-merge": "^3.4.0"
   },
   "overrides": {
     "@codetrix-studio/capacitor-google-auth": {

@@ -4,7 +4,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import { useTranslation } from '../../hooks/useTranslation';
 import { LanguageSelector } from '../common/LanguageSelector';
 import { CurrencySelector } from '../common/CurrencySelector';
-import logoSrc from '../../assets/logo.png';
+import logoSrc from '../../assets/logo-header.png';
 
 export const Header: React.FC = () => {
     const { currentUser, logout } = useAuth();

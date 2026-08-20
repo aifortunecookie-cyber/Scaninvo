@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { collectionGroup, getDocs, query, orderBy, limit, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../../../services/firebase';
+import { isV2Enabled } from '../../../services/v2/client';
+import { V2AdminService } from '../../../services/v2/admin';
 
 interface AdminReceipt {
     id: string;
@@ -55,6 +57,7 @@ export const ReceiptManagement: React.FC = () => {
         setError(null);
         setIndexLink(null);
         try {
+            if(isV2Enabled){const rows=await V2AdminService.receipts();setReceipts(rows.map(r=>({id:r.id,isletme_adi:r.merchant_name,tarih:r.receipt_date,toplam_tutar:Number(r.total_amount),kategori:r.category,refPath:r.id})));return;}
             // Note: This requires a composite index on 'receipts' collection group for 'tarih' DESC
             const q = query(collectionGroup(db, 'receipts'), orderBy('tarih', 'desc'), limit(50));
             const snapshot = await getDocs(q);
@@ -111,6 +114,7 @@ export const ReceiptManagement: React.FC = () => {
         if (!receipt.refPath) return;
 
         try {
+            if(isV2Enabled){await V2AdminService.deleteReceipt(receipt.id);setReceipts(prev=>prev.filter(r=>r.id!==receipt.id));return;}
             await deleteDoc(doc(db, receipt.refPath));
             setReceipts(prev => prev.filter(r => r.id !== receipt.id));
         } catch (error) {
